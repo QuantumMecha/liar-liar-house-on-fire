@@ -13,7 +13,7 @@ Or double-click `index.html`. Nothing to install. Needs a keyboard and mouse.
 - Use things: E or click
 - Hint: H. Mute: M. Pause: Esc
 
-Rooms so far: the jungle, the night sky, and the whale (its door opens once the first two are solved).
+Rooms so far: the jungle, the night sky, and the whale (its door opens once the first two are solved). In the game the doors only say Room 1, 2, 3, so nothing is given away.
 
 Add `#jungle`, `#night` or `#whale` to the address to jump straight to a room.
 

@@ -10,7 +10,7 @@ const drawSymbol = (c, kind, x, y, r) => {
 };
 
 G.rooms.jungle = () => {
-  const r = new Room({ id: 'jungle', name: 'The Jungle', x: 18, z: 15, spawn: [0, 10.5], odd: 6 });
+  const r = new Room({ id: 'jungle', name: 'Room 1', x: 18, z: 15, spawn: [0, 10.5], odd: 6 });
   r.realName = 'The Bathroom';
   const s = r.scene, H = 20;
   const pond = { x: -7, z: -6, w: 6, d: 4, r: 2.6 };

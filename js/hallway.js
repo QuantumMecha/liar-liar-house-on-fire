@@ -1,8 +1,8 @@
-// The hallway that links every room. Doors show the costume name until you have seen through it.
+// The hallway that links every room. Doors only show a number until you have worked out what is behind them.
 G.list = [
-  { id: 'jungle', costume: 'The Jungle', real: 'The Bathroom', color: '#4f8f4a', z: 2 },
-  { id: 'night', costume: 'The Night Sky', real: 'The Bedroom', color: '#3d4a94', z: -4 },
-  { id: 'whale', costume: 'The Whale', real: 'The Living Room', color: '#4b7fa6', z: -6.4, alive: true },   // opens once the ones above are solved
+  { id: 'jungle', real: 'The Bathroom', color: '#4f8f4a', z: 2 },
+  { id: 'night', real: 'The Bedroom', color: '#3d4a94', z: -4 },
+  { id: 'whale', real: 'The Living Room', color: '#4b7fa6', z: -6.4, alive: true },   // opens once the ones above are solved
 ];
 
 const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five'];
@@ -51,10 +51,10 @@ G.rooms.hallway = () => {
   G.list.forEach((d, i) => {
     const side = i % 2 ? 1 : -1, ok = G.save.solved[d.id];
     const door = r.put(G.door(1.9, 3, d.color), side * 3.85, 0, d.z, -side * Math.PI / 2);
-    const sign = mesh(new THREE.PlaneGeometry(2.1, 0.6), new THREE.MeshStandardMaterial({ map: words(ok ? d.real : d.costume, ok ? '#ffc34d' : '#fff6e6', '#3a1d12', 512, 146, 62) }), 0, 3.6, 0.14);
+    const sign = mesh(new THREE.PlaneGeometry(2.1, 0.6), new THREE.MeshStandardMaterial({ map: words(ok ? d.real : `Room ${i + 1}`, ok ? '#ffc34d' : '#fff6e6', '#3a1d12', 512, 146, 62) }), 0, 3.6, 0.14);
     door.add(sign);
     if (d.alive && !ok) r.ticks.push((dt, T) => { const k = Math.sin(T * 1.6); door.scale.set(1 + k * 0.025, 1 + k * 0.012, 1 + k * 0.3); });   // this one breathes
-    r.use(door, [0, 1.5, 0.2], [2.2, 3.4, 0.5], () => ready(d) ? `Open ${ok ? d.real : d.costume}` : 'Touch the damp door', () => {
+    r.use(door, [0, 1.5, 0.2], [2.2, 3.4, 0.5], () => ready(d) ? `Open ${ok ? d.real : `Room ${i + 1}`}` : 'Touch the damp door', () => {
       if (!ready(d)) { G.sfx.hiss(1.2, 200, 0.4, 320); return G.say('It is warm, and it is breathing. It will not let you in until you have unmasked the other two rooms.'); }
       r.tween(0.4, t => door.userData.open(t)); G.go(d.id); }, 4.5);
   });

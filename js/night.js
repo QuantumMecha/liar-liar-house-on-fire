@@ -8,7 +8,7 @@ const SHAPES = {
 const starShape = r => { const p = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + Math.PI / 2, d = i % 2 ? r * 0.45 : r; p[i ? 'lineTo' : 'moveTo'](Math.cos(a) * d, Math.sin(a) * d); } return p; };
 
 G.rooms.night = () => {
-  const r = new Room({ id: 'night', name: 'The Night Sky', x: 20, z: 18, spawn: [2, 13], yaw: 0.05, odd: 6 });
+  const r = new Room({ id: 'night', name: 'Room 2', x: 20, z: 18, spawn: [2, 13], yaw: 0.05, odd: 6 });
   r.realName = 'The Bedroom';
   const s = r.scene, H = 18;
   const names = Object.keys(SHAPES);

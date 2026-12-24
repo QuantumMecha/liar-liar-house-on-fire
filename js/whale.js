@@ -1,6 +1,6 @@
 // Looks like the inside of a sleeping whale. Is really a living room, and you are about as tall as a teacup.
 G.rooms.whale = () => {
-  const r = new Room({ id: 'whale', name: 'The Whale', x: 18, z: 17, spawn: [0, 13], odd: 6 });
+  const r = new Room({ id: 'whale', name: 'Room 3', x: 18, z: 17, spawn: [0, 13], odd: 6 });
   r.realName = 'The Living Room';
   const s = r.scene, H = 16;
   const PING = [262, 330, 392, 494, 587], TINT = ['#ff6b5e', '#ffb52e', '#58d07a', '#4db4ff', '#c58bff'];
@@ -110,7 +110,7 @@ G.rooms.whale = () => {
       ping(i, 0.35);
       r.tween(0.35, t => { g.position.y = 1.4 - Math.sin(t * Math.PI) * 0.35; });
       if (sung || r.done) return;
-      if (!awake) return G.say('Ping! The tooth plays a note. The whale does not stir.');
+      if (!awake) return G.say('Ping! The tooth plays a note. Nothing stirs.');
       played.push(i);
       if (played.some((v, k) => v !== song[k])) {
         const good = played.length > 1; played = i === song[0] ? [i] : [];
@@ -251,7 +251,7 @@ G.rooms.whale = () => {
   let leaving = false;
   r.use(null, [0, 3.5, 16.7], [5.2, 7, 1.2], () => r.done ? 'Leave the living room' : r.hasKey ? 'Use the key' : 'Knock on the flat bit of skin', () => {
     if (r.done) { if (!leaving) { leaving = true; r.tween(0.6, t => door.userData.open(t)); G.go('hallway'); } return; }
-    if (!r.hasKey) { G.sfx.tone(180, 0.1, { type: 'triangle' }); G.sfx.tone(180, 0.1, { type: 'triangle', at: 0.2 }); return r.odd('door', 'Knock knock. Whales are not usually made of wood. It has a keyhole, too.'); }
+    if (!r.hasKey) { G.sfx.tone(180, 0.1, { type: 'triangle' }); G.sfx.tone(180, 0.1, { type: 'triangle', at: 0.2 }); return r.odd('door', 'Knock knock. Skin is not usually made of wood. It has a keyhole, too.'); }
     r.askWhat('The key turns. The whale stops breathing and listens. "So, tiny thing. What am I, really?"', ['A submarine', 'A fish shop', 'A living room', 'A cinema'], 'A living room',
       '"Nope! Think about it. I am a room, and I am very much alive..."', () => {
         r.hasKey = false;
@@ -329,6 +329,6 @@ G.rooms.whale = () => {
   r.hint = () => r.done ? 'The door is where you came in.' : r.hasKey ? 'There is a very flat bit of skin with a keyhole, right where you came in.'
     : sneezed ? 'The key landed near the sofa.' : feather ? 'Find the dangly thing hanging from the roof, over on the left. Tickle it, more than once.'
       : sung ? 'Look on the floor in front of the sofa.' : awake ? 'Watch the heart. Each beat lights up some dots. The teeth have dots too. Tap the teeth in the same order.'
-        : 'The whale is very quiet. The big red lump on the right ought to be beating.';
+        : 'It is very quiet in here. The big red lump on the right ought to be beating.';
   return r;
 };
