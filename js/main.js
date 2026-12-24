@@ -1,6 +1,6 @@
 // Title screen and the main loop.
 G.resize();
-G.build('hallway');
+G.build(G.rooms[location.hash.slice(1)] ? location.hash.slice(1) : 'hallway');   // index.html#whale jumps straight to a room
 
 const begin = () => {
   G.sfx.start();

@@ -2,12 +2,14 @@
 G.list = [
   { id: 'jungle', costume: 'The Jungle', real: 'The Bathroom', color: '#4f8f4a', z: 2 },
   { id: 'night', costume: 'The Night Sky', real: 'The Bedroom', color: '#3d4a94', z: -4 },
+  { id: 'whale', costume: 'The Whale', real: 'The Living Room', color: '#4b7fa6', z: -6.4, alive: true },   // opens once the ones above are solved
 ];
 
+const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five'];
 G.rooms.hallway = () => {
   const r = new Room({ id: 'hallway', name: 'The Hallway', x: 3, z: 10, spawn: [0, 8.2] });
   const solved = G.list.filter(d => G.save.solved[d.id]).length, all = solved === G.list.length;
-  const s = r.scene;
+  const s = r.scene, ready = d => !d.alive || G.list.every(q => q.alive || G.save.solved[q.id]);
   r.speed = 0.75;
   s.background = new THREE.Color('#2a1712');
   s.add(new THREE.HemisphereLight('#ffe3bd', '#7a3f2e', 0.55));
@@ -51,7 +53,10 @@ G.rooms.hallway = () => {
     const door = r.put(G.door(1.9, 3, d.color), side * 3.85, 0, d.z, -side * Math.PI / 2);
     const sign = mesh(new THREE.PlaneGeometry(2.1, 0.6), new THREE.MeshStandardMaterial({ map: words(ok ? d.real : d.costume, ok ? '#ffc34d' : '#fff6e6', '#3a1d12', 512, 146, 62) }), 0, 3.6, 0.14);
     door.add(sign);
-    r.use(door, [0, 1.5, 0.2], [2.2, 3.4, 0.5], () => `Open ${ok ? d.real : d.costume}`, () => { r.tween(0.4, t => door.userData.open(t)); G.go(d.id); }, 4.5);
+    if (d.alive && !ok) r.ticks.push((dt, T) => { const k = Math.sin(T * 1.6); door.scale.set(1 + k * 0.025, 1 + k * 0.012, 1 + k * 0.3); });   // this one breathes
+    r.use(door, [0, 1.5, 0.2], [2.2, 3.4, 0.5], () => ready(d) ? `Open ${ok ? d.real : d.costume}` : 'Touch the damp door', () => {
+      if (!ready(d)) { G.sfx.hiss(1.2, 200, 0.4, 320); return G.say('It is warm, and it is breathing. It will not let you in until you have unmasked the other two rooms.'); }
+      r.tween(0.4, t => door.userData.open(t)); G.go(d.id); }, 4.5);
   });
 
   const end = r.put(G.door(2.3, 3.3, '#d9832b'), 0, 0, -10.93);
@@ -63,10 +68,11 @@ G.rooms.hallway = () => {
   r.use(end, [0, 1.6, 0.2], [2.6, 3.6, 0.5], () => all ? 'Go in to dinner' : 'Try the door', () => {
     if (all) { r.tween(0.4, t => end.userData.open(t)); return G.go('dinner'); }
     G.sfx.wrong();
-    G.say(`Locked. ${G.list.length - solved === 1 ? 'One light is' : 'Two lights are'} still out. Something smells delicious.`);
+    G.say(`Locked. ${G.list.length - solved === 1 ? 'One light is' : COUNT[G.list.length - solved] + ' lights are'} still out. Something smells delicious.`);
   }, 4.5);
 
-  r.hello = all ? 'Both lights are on. Dinner is ready!' : solved ? 'One light is on. One more room to unmask.' : 'Two doors, and a third one that smells of roast chicken.';
+  r.hello = all ? 'All the lights are on. Dinner is ready!' : solved === G.list.length - 1 && !G.save.solved.whale ? 'Did that door on the left just... breathe?'
+    : solved ? `${COUNT[solved]} ${solved === 1 ? 'light is' : 'lights are'} on. Keep unmasking.` : 'A row of doors, and one at the end that smells of roast chicken.';
   r.hint = () => all ? 'Dinner is behind the orange door at the far end.' : 'Pick a door with a white sign and go in.';
   return r;
 };
