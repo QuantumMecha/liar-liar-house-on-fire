@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1c1210">
 <title>Winner Winner Chicken Dinner</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍗</text></svg>">
 <link rel="stylesheet" href="style.css">
@@ -12,7 +16,8 @@
 
 <div id="hud" hidden>
   <div id="place"><b id="placeName"></b><span id="odd"></span></div>
-  <div id="keys"><span><kbd>H</kbd> Hint</span><span><kbd>M</kbd> <i id="muteLabel">Mute</i></span></div>
+  <div id="keys"><span id="hintKey"><kbd>H</kbd> Hint</span><span id="muteKey"><kbd>M</kbd> <i id="muteLabel">Mute</i></span><span id="menuKey" class="touchOnly">Menu</span></div>
+  <div id="stick" class="touchOnly"><div id="knob"></div></div>
   <div id="cross"></div>
   <div id="prompt" hidden><kbd>E</kbd> <span id="promptText"></span></div>
   <div id="say" role="status"></div>
@@ -35,7 +40,12 @@
   <h1>Winner Winner<br>Chicken Dinner</h1>
   <p>Every room in this house is wearing a costume.<br>Work out what each one really is, and dinner is yours.</p>
   <button id="start">Go in</button>
-  <ul>
+  <ul class="touchOnly">
+    <li>Turn your phone sideways</li>
+    <li>Left thumb walks, right thumb looks</li>
+    <li>Tap things to use them</li>
+  </ul>
+  <ul class="keysOnly">
     <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk</li>
     <li>Mouse to look around</li>
     <li><kbd>E</kbd> or click to use things</li>
@@ -48,6 +58,7 @@
 
 <script src="vendor/three.min.js"></script>
 <script src="js/engine.js"></script>
+<script src="js/touch.js"></script>
 <script src="js/hallway.js"></script>
 <script src="js/jungle.js"></script>
 <script src="js/night.js"></script>

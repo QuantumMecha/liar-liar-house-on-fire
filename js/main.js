@@ -17,13 +17,15 @@ $('wipe').onclick = () => { G.save = { solved: {} }; G.store(); $('wipe').hidden
 $('resume').onclick = () => { G.pause(false); G.lock(); };
 $('leave').onclick = () => { G.pause(false); G.lock(); if (G.room.id !== 'hallway') G.go('hallway'); };
 
-let last = performance.now();
+let last = performance.now(), slow = 0;
 const frame = now => {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   if (!G.manual) {
     if (!G.paused) G.step(dt);
     G.renderer.render(G.room.scene, G.camera);
+    // If a phone cannot keep up, draw a bit less sharply
+    if (G.touch && G.playing && !G.paused) { slow = clamp(slow + (dt > 0.03 ? 1 : -1), 0, 60); if (slow === 60 && G.sharp > 0.8) { slow = 0; G.sharp = Math.min(G.sharp, devicePixelRatio, 1.6) * 0.8; G.resize(); } }
   }
   requestAnimationFrame(frame);
 };

@@ -6,11 +6,12 @@ A 3D game where every room is wearing a costume. Solve its puzzles, find the key
 
 Online: https://quantummecha.github.io/winner-winner-chicken-dinner/
 
-Or double-click `index.html`. Nothing to install. Needs a keyboard and mouse.
+Or double-click `index.html`. Nothing to install. Works on a computer or a phone.
 
 - Walk: W A S D or arrow keys (hold Shift to run)
 - Look: mouse
 - Use things: E or click
+- On a phone: left thumb walks, right thumb looks, tap things to use them.
 - Hint: H. Mute: M. Pause: Esc
 
 Rooms, in order: the jungle, the night sky, the whale. There is only ever one door to go through, and finishing a room leads straight into the next. The game never names a room before you solve it.

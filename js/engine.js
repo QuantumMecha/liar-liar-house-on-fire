@@ -12,7 +12,7 @@ const shuffle = list => {
   return a;
 };
 
-const G = { rooms: {}, room: null, modal: false, playing: false, keys: {}, time: 0 };
+const G = { rooms: {}, room: null, modal: false, playing: false, keys: {}, stick: { x: 0, y: 0 }, sharp: 2, time: 0 };
 
 G.renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true });
 G.renderer.outputEncoding = THREE.sRGBEncoding;
@@ -24,9 +24,10 @@ G.camera.rotation.order = 'YXZ';
 G.player = { pos: new V3(), y: 0, yaw: 0, pitch: 0, bob: 0, r: 0.5 };
 
 G.resize = () => {
-  G.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  G.renderer.setPixelRatio(Math.min(devicePixelRatio, G.touch ? Math.min(G.sharp, 1.6) : G.sharp));
   G.renderer.setSize(innerWidth, innerHeight, false);
-  G.camera.aspect = innerWidth / innerHeight;
+  const wide = G.camera.aspect = innerWidth / innerHeight;
+  G.camera.fov = wide < 1 ? Math.min(92, Math.atan(0.55 / wide) * 360 / Math.PI) : 70;   // a phone held upright needs a taller view
   G.camera.updateProjectionMatrix();
 };
 addEventListener('resize', G.resize);
@@ -257,7 +258,7 @@ G.sun = (scene, color, power, x, y, z, reach) => {
   const l = new THREE.DirectionalLight(color, power);
   l.position.set(x, y, z);
   l.castShadow = true;
-  l.shadow.mapSize.set(2048, 2048);
+  l.shadow.mapSize.setScalar(G.touch ? 1024 : 2048);
   Object.assign(l.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 90 });
   l.shadow.bias = -0.0006; l.shadow.normalBias = 0.05;
   scene.add(l);
@@ -279,11 +280,12 @@ G.showPlace = () => {
   $('pocket').hidden = !r.hasKey;
 };
 G.ask = (text, answers, right, wrong, onRight) => {
+  G.dropTouches();
   G.modal = true;
   G.unlock();
   $('ask').hidden = false;
   $('askText').textContent = text;
-  $('askFoot').textContent = 'Press a number, or click.';
+  $('askFoot').textContent = G.touch ? 'Tap your answer.' : 'Press a number, or click.';
   $('askChoices').replaceChildren(...answers.map((a, i) => {
     const b = document.createElement('button');
     b.textContent = `${i + 1}. ${a}`;
@@ -364,7 +366,7 @@ G.lock = () => {
   } catch { G.noLock = true; }
 };
 G.unlock = () => { if (G.locked()) { G.meantToUnlock = true; document.exitPointerLock(); } };
-G.pause = on => { G.paused = on; $('paused').hidden = !on; if (on) G.keys = {}; };
+G.pause = on => { G.paused = on; $('paused').hidden = !on; if (on) { G.keys = {}; G.dropTouches(); } };
 
 document.addEventListener('pointerlockerror', () => { G.lockFails = (G.lockFails || 0) + 1; if (G.lockFails > 2) G.noLock = true; });
 document.addEventListener('pointerlockchange', () => {
@@ -411,15 +413,18 @@ addEventListener('blur', () => { G.keys = {}; });
 
 G.useFocus = () => { if (G.focus && !G.modal && !G.paused && !G.moving) G.focus.on(); };
 
-const ray = new THREE.Raycaster(), centre = new THREE.Vector2();
-G.findFocus = () => {
-  ray.setFromCamera(centre, G.camera);
-  let best = null;
+const ray = new THREE.Raycaster(), spot = new THREE.Vector2();
+// The usable thing at a point on the screen (0, 0 is the middle)
+G.aim = (x, y) => {
+  ray.setFromCamera(spot.set(x, y), G.camera);
   for (const h of ray.intersectObjects(G.room.uses.map(u => u.hit), false)) {
     const u = h.object.userData.use;
-    if (h.distance <= u.range && u.label()) { best = u; break; }
+    if (h.distance <= u.range && u.label()) return u;
   }
-  G.focus = best;
+  return null;
+};
+G.findFocus = () => {
+  const best = G.focus = G.aim(0, 0);
   $('cross').classList.toggle('on', !!best);
   $('prompt').hidden = !best;
   if (best) $('promptText').textContent = best.label();
@@ -439,11 +444,11 @@ G.walk = dt => {
   const p = G.player, k = G.keys, on = G.playing && !G.modal && !G.paused && !G.moving;
   let f = 0, s = 0;
   if (on) {
-    f = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0);
-    s = (k.KeyD ? 1 : 0) - (k.KeyA ? 1 : 0);
+    f = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0) - G.stick.y;
+    s = (k.KeyD ? 1 : 0) - (k.KeyA ? 1 : 0) + G.stick.x;
     p.yaw += ((k.ArrowLeft ? 1 : 0) - (k.ArrowRight ? 1 : 0)) * dt * 2.2;
   }
-  const speed = (k.ShiftLeft || k.ShiftRight ? 11 : 6.5) * (G.room.speed || 1), n = Math.hypot(f, s) || 1;
+  const speed = (k.ShiftLeft || k.ShiftRight ? 11 : G.touch ? 8 : 6.5) * (G.room.speed || 1), n = Math.max(1, Math.hypot(f, s));
   p.vx = lerp(p.vx || 0, (-Math.sin(p.yaw) * f + Math.cos(p.yaw) * s) / n * speed, Math.min(1, dt * 12));
   p.vz = lerp(p.vz || 0, (-Math.cos(p.yaw) * f - Math.sin(p.yaw) * s) / n * speed, Math.min(1, dt * 12));
   const steps = Math.ceil(Math.hypot(p.vx, p.vz) * dt / 0.3) || 1;
