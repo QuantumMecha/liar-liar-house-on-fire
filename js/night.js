@@ -287,8 +287,8 @@ G.rooms.night = () => {
   slab.position.set(2, 0, 17.7); door.position.set(2, 0, 18.6);
   r.pair('door', slab, door); r.block(2, 18.1, 5.6, 1.2);
   let leaving = false;
-  r.use(null, [2, 3.5, 17.7], [5.2, 7, 1.2], () => r.done ? 'Leave the bedroom' : r.hasKey ? 'Use the key' : 'Knock on the standing stone', () => {
-    if (r.done) { if (!leaving) { leaving = true; r.tween(0.6, t => door.userData.open(t)); G.go('hallway'); } return; }
+  r.use(null, [2, 3.5, 17.7], [5.2, 7, 1.2], () => r.done ? G.nextLabel() : r.hasKey ? 'Use the key' : 'Knock on the standing stone', () => {
+    if (r.done) { if (!leaving) { leaving = true; r.tween(0.6, t => door.userData.open(t)); G.go(G.next()); } return; }
     if (!r.hasKey) { G.sfx.tone(180, 0.1, { type: 'triangle' }); G.sfx.tone(180, 0.1, { type: 'triangle', at: 0.2 }); return r.odd('door', 'Knock knock. That is not stone, it is painted wood. It has a keyhole.'); }
     r.askWhat('The key turns. All the crickets stop. "Well, well. So what am I, really?"', ['A toy shop', 'A bedroom', 'A camp site', 'A space station'], 'A bedroom',
       'Somewhere, a cricket sniggers. "Nope! Who sleeps under stars like those?"', () => {

@@ -13,14 +13,14 @@ Or double-click `index.html`. Nothing to install. Needs a keyboard and mouse.
 - Use things: E or click
 - Hint: H. Mute: M. Pause: Esc
 
-Rooms so far: the jungle, the night sky, and the whale (its door opens once the first two are solved). In the game the doors only say Room 1, 2, 3, so nothing is given away.
+Rooms, in order: the jungle, the night sky, the whale. There is only ever one door to go through, and finishing a room leads straight into the next. The game never names a room before you solve it.
 
 Add `#jungle`, `#night` or `#whale` to the address to jump straight to a room.
 
 ## Add a room
 
 1. Copy `js/jungle.js` or `js/night.js` and change it.
-2. Add it to `G.list` in `js/hallway.js`.
+2. Add it to `G.list` in `js/hallway.js`. That list is the order you play them in.
 3. Add its `<script>` line to `index.html`.
 
 `r.pair('name', costume, realThing)` makes a thing in disguise. `r.reveal('name')` drops its costume.

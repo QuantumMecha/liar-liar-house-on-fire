@@ -249,8 +249,8 @@ G.rooms.whale = () => {
   flap.position.set(0, 0, 16.7); door.position.set(0, 0, 17.6); door.rotation.y = Math.PI;
   r.pair('door', flap, door); r.block(0, 17.2, 5.6, 1.2);
   let leaving = false;
-  r.use(null, [0, 3.5, 16.7], [5.2, 7, 1.2], () => r.done ? 'Leave the living room' : r.hasKey ? 'Use the key' : 'Knock on the flat bit of skin', () => {
-    if (r.done) { if (!leaving) { leaving = true; r.tween(0.6, t => door.userData.open(t)); G.go('hallway'); } return; }
+  r.use(null, [0, 3.5, 16.7], [5.2, 7, 1.2], () => r.done ? G.nextLabel() : r.hasKey ? 'Use the key' : 'Knock on the flat bit of skin', () => {
+    if (r.done) { if (!leaving) { leaving = true; r.tween(0.6, t => door.userData.open(t)); G.go(G.next()); } return; }
     if (!r.hasKey) { G.sfx.tone(180, 0.1, { type: 'triangle' }); G.sfx.tone(180, 0.1, { type: 'triangle', at: 0.2 }); return r.odd('door', 'Knock knock. Skin is not usually made of wood. It has a keyhole, too.'); }
     r.askWhat('The key turns. The whale stops breathing and listens. "So, tiny thing. What am I, really?"', ['A submarine', 'A fish shop', 'A living room', 'A cinema'], 'A living room',
       '"Nope! Think about it. I am a room, and I am very much alive..."', () => {

@@ -366,8 +366,8 @@ G.rooms.jungle = () => {
   r.pair('door', flatTree, door);
   r.block(0, 15.1, 5.4, 1.2);
   let leaving = false;
-  r.use(null, [0, 3.5, 14.8], [5, 7, 1.2], () => r.done ? 'Leave the bathroom' : r.hasKey ? 'Use the key' : 'Knock on the flat tree', () => {
-    if (r.done) { if (!leaving) { leaving = true; r.tween(0.6, t => door.userData.open(t)); G.go('hallway'); } return; }
+  r.use(null, [0, 3.5, 14.8], [5, 7, 1.2], () => r.done ? G.nextLabel() : r.hasKey ? 'Use the key' : 'Knock on the flat tree', () => {
+    if (r.done) { if (!leaving) { leaving = true; r.tween(0.6, t => door.userData.open(t)); G.go(G.next()); } return; }
     if (!r.hasKey) { G.sfx.tone(180, 0.1, { type: 'triangle' }); G.sfx.tone(180, 0.1, { type: 'triangle', at: 0.2 }); return r.odd('door', 'This tree is as flat as a plank. It has a keyhole.'); }
     r.askWhat('The key turns, and the whole jungle holds its breath. "Clever. So what am I, really?"', ['A swimming pool', 'A kitchen', 'A bathroom', 'A garden shed'], 'A bathroom',
       'The leaves giggle. "Nope! Look at everything you found."', () => {
