@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Winner Winner Chicken Dinner</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍗</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="hud" hidden>
+  <div id="place"><b id="placeName"></b><span id="odd"></span></div>
+  <div id="keys"><span><kbd>H</kbd> Hint</span><span><kbd>M</kbd> <i id="muteLabel">Mute</i></span></div>
+  <div id="cross"></div>
+  <div id="prompt" hidden><kbd>E</kbd> <span id="promptText"></span></div>
+  <div id="say" role="status"></div>
+  <div id="pocket" hidden>🗝️</div>
+</div>
+
+<div id="ask" class="panel" hidden>
+  <p id="askText"></p>
+  <div id="askChoices"></div>
+  <p class="small" id="askFoot">Press a number, or click.</p>
+</div>
+
+<div id="paused" class="panel" hidden>
+  <p>Paused</p>
+  <button id="resume">Carry on</button>
+  <button id="leave" class="quiet">Back to the hallway</button>
+</div>
+
+<div id="title">
+  <h1>Winner Winner<br>Chicken Dinner</h1>
+  <p>Every room in this house is wearing a costume.<br>Work out what each one really is, and dinner is yours.</p>
+  <button id="start">Go in</button>
+  <ul>
+    <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk</li>
+    <li>Mouse to look around</li>
+    <li><kbd>E</kbd> or click to use things</li>
+    <li><kbd>Shift</kbd> run</li>
+  </ul>
+  <button id="wipe" class="quiet" hidden>Start over</button>
+</div>
+
+<div id="fade"></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/hallway.js"></script>
+<script src="js/jungle.js"></script>
+<script src="js/night.js"></script>
+<script src="js/dinner.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
