@@ -1,4 +1,4 @@
-// Shared bits every room uses: the player, clicking on things, sounds, and the "costume falls off" effect.
+// Shared bits every room uses: the player, the big question, sounds, and the "costume falls off" effect.
 THREE.ColorManagement.legacyMode = false;
 const V3 = THREE.Vector3;
 const $ = id => document.getElementById(id);
@@ -95,12 +95,6 @@ G.door = (w, h, color, trim = '#fff6e6') => {
   return g;
 };
 
-G.keyModel = () => {
-  const m = mat('#ffcf3f', { metalness: 0.3, roughness: 0.3, emissive: '#a86a00', emissiveIntensity: 0.6 });
-  return group(mesh(new THREE.TorusGeometry(0.42, 0.12, 8, 20), m, -0.7, 0, 0), cyl(0.1, 0.1, 1.5, m, 0.35, 0, 0).rotateZ(Math.PI / 2),
-    box(0.14, 0.42, 0.14, m, 0.95, -0.22, 0), box(0.14, 0.32, 0.14, m, 0.65, -0.17, 0));
-};
-
 // Shows a material only inside (or only outside) a growing bubble, with a bright edge.
 G.newWipe = () => ({ c: { value: new V3() }, r: { value: 0 } });
 G.wiped = (material, wipe, inside) => {
@@ -126,33 +120,20 @@ G.wiped = (material, wipe, inside) => {
 
 // ---------- a room ----------
 class Room {
-  constructor({ id, name, x, z, spawn, yaw = 0, odd = 0 }) {
-    Object.assign(this, { id, name, hx: x, hz: z, spawn, yaw, oddTotal: odd });
+  constructor({ id, name, x, z, spawn, yaw = 0 }) {
+    Object.assign(this, { id, name, hx: x, hz: z, spawn, yaw });
     this.scene = new THREE.Scene();
-    this.solids = []; this.uses = []; this.pairs = []; this.jobs = []; this.ticks = []; this.found = new Set();
+    this.solids = []; this.pairs = []; this.jobs = []; this.ticks = []; this.no = new Set();
     this.wipe = G.newWipe();
     this.heightAt = () => 0;
-    this.next = () => [];   // what to do now: [short goal, longer hint, where it is]
-    this.hasKey = false; this.done = false;
+    this.done = false;
+    // The one thing you can do: what the button says, and what it does
+    this.act = () => this.done ? [G.nextLabel(), () => G.go(G.next())] : ['I know what this room is!', G.guess];
   }
   put(o, x = 0, y = 0, z = 0, ry = 0) { o.position.set(x, y, z); o.rotation.y = ry; this.scene.add(o); return o; }
   // Things you bump into. `when`: 'both', 'fake' (only in costume) or 'real' (only once revealed).
   round(x, z, r, when = 'both') { const s = { x, z, r, when, on: when !== 'real' }; this.solids.push(s); return s; }
   block(x, z, w, d, when = 'both') { const s = { x, z, w: w / 2, d: d / 2, when, on: when !== 'real' }; this.solids.push(s); return s; }
-  // Things you can use. `label` can be text or a function; return nothing to switch it off.
-  use(parent, [x, y, z], [w, h, d], label, on, range = 5) {
-    const hit = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ visible: false }));
-    hit.position.set(x, y, z);
-    (parent || this.scene).add(hit);
-    const u = { hit, label: typeof label === 'function' ? label : () => label, on, range };
-    hit.userData.use = u;
-    this.uses.push(u);
-    return u;
-  }
-  odd(key, text) {
-    if (!this.found.has(key)) { this.found.add(key); G.sfx.spot(); G.showPlace(); }
-    G.say(text);
-  }
   // A thing in costume. `fake` shows first; `real` pops up when it is revealed. Either can be null.
   pair(name, fake, real, { solids = [], parent = this.scene } = {}) {
     const p = { name, fake, real, solids, shown: false };
@@ -187,24 +168,23 @@ class Room {
   tween(sec, fn, done) { this.jobs.push({ t: 0, sec, fn, done }); fn(0); }
   after(sec, done) { this.jobs.push({ t: 0, sec, done }); }
 
-  // Turning the last lock: the room asks what it is, and the right answer makes the whole costume drop.
-  askWhat(text, answers, right, wrong, onRight) {
-    G.ask(text, answers, right, wrong, () => {
-      onRight();
-      this.wipe.c.value.copy(G.player.pos);
-      const speed = 16;
-      G.sfx.drop();
-      this.tween(5, t => { this.wipe.r.value = t * 5 * speed; });
-      const p = new V3();
-      for (const q of this.pairs) if (!q.shown) {
-        (q.fake || q.real).getWorldPosition(p);
-        this.flip(q, p.distanceTo(G.player.pos) / speed, Math.random() < 0.6);
-      }
-      for (const s of this.solids) if (s.when !== 'both') s.on = s.when === 'real';
-      this.done = true;
-      this.name = this.realName;
-      G.save.solved[this.id] = true; G.store(); G.showPlace();
-    });
+  // You guessed it: the whole costume drops, starting where you stand.
+  unmask() {
+    this.wipe.c.value.copy(G.player.pos);
+    const speed = 16;
+    G.sfx.drop();
+    this.tween(5, t => { this.wipe.r.value = t * 5 * speed; });
+    const p = new V3();
+    for (const q of this.pairs) if (!q.shown) {
+      (q.fake || q.real).getWorldPosition(p);
+      this.flip(q, p.distanceTo(G.player.pos) / speed, Math.random() < 0.6);
+    }
+    for (const s of this.solids) if (s.when !== 'both') s.on = s.when === 'real';
+    this.done = true;
+    this.name = 'The ' + this.really;
+    G.save.solved[this.id] = true; G.store(); G.showPlace();
+    G.say(this.truth, 7);
+    if (this.lightsUp) this.lightsUp();
   }
   update(dt) {
     const jobs = this.jobs;
@@ -273,57 +253,41 @@ G.say = (text, sec) => {
   clearTimeout(sayTimer);
   sayTimer = setTimeout(() => $('say').classList.remove('on'), 1000 * (sec || 2.2 + text.length * 0.055));
 };
-G.showPlace = () => {
+G.showPlace = () => { $('placeName').textContent = G.room.name; };
+G.canAct = () => G.playing && !G.modal && !G.paused && !G.moving;
+G.act = () => { if (G.canAct()) G.room.act()[1](); };
+let actLabel = '';
+G.showAct = () => {
+  const label = G.room.act()[0];
+  if (label !== actLabel) $('actText').textContent = actLabel = label;
+  $('act').hidden = !G.canAct();
+};
+
+// The question. The same nine answers in every room, so they give nothing away.
+const ANSWERS = ['Kitchen', 'Bedroom', 'Library', 'Garage', 'Bathroom', 'Classroom', 'Living room', 'Laundry', 'Garden shed'];
+G.closeGuess = () => { $('ask').hidden = true; G.modal = false; G.lock(); };
+G.guess = () => {
   const r = G.room;
-  $('placeName').textContent = r.name;
-  $('odd').textContent = r.oddTotal ? `Bonus finds: ${r.found.size} of ${r.oddTotal}` : '';
-  $('pocket').hidden = !r.hasKey;
-};
-// The goal on screen, and the arrow that Hint puts over the thing you need
-let goal = '', markGoal = '', markTill = 0;
-const at3 = new V3();
-G.hint = () => { const [now, hint] = G.room.next(); if (hint) G.say(hint); markGoal = now; markTill = G.time + 9; };
-G.showGoal = () => {
-  const [now = '', , at] = G.room.next(), m = $('mark');
-  if (now !== goal) $('goal').textContent = goal = now;
-  m.hidden = !at || now !== markGoal || G.time > markTill || !G.playing || G.modal || G.paused;
-  if (m.hidden) return;
-  const c = G.camera, tall = Math.tan(c.fov * Math.PI / 360);
-  at3.set(...at).applyMatrix4(c.matrixWorldInverse);
-  const deep = Math.max(0.01, Math.abs(at3.z));
-  let x = at3.x / deep / tall / c.aspect, y = at3.y / deep / tall;
-  if (at3.z > 0) { x = x < 0 ? -9 : 9; y = 0; }   // behind you
-  const X = clamp(x, -0.88, 0.88), Y = clamp(y, -0.6, 0.45), off = X !== x || Y !== y;
-  m.style.left = (X + 1) * 50 + '%'; m.style.top = (1 - Y) * 50 + '%';
-  m.style.setProperty('--turn', off ? Math.atan2(X - x, Y - y) + 'rad' : '0rad');
-};
-// A picture note of what you have to match, so there is nothing to remember
-G.note = (pics, inOrder = true) => {
-  $('note').className = inOrder ? 'order' : '';
-  $('note').replaceChildren(...(pics || []).map(draw => { const c = document.createElement('canvas'); c.width = c.height = 96; draw(c.getContext('2d')); return c; }));
-};
-G.tick = i => { const c = $('note').children[i]; if (c) c.classList.add('done'); };
-G.ask = (text, answers, right, wrong, onRight) => {
   G.dropTouches();
+  G.keys = {};
   G.modal = true;
   G.unlock();
   $('ask').hidden = false;
-  $('askText').textContent = text;
-  $('askFoot').textContent = G.touch ? 'Tap your answer.' : 'Press a number, or click.';
-  $('askChoices').replaceChildren(...answers.map((a, i) => {
+  $('askChoices').replaceChildren(...ANSWERS.map(a => {
     const b = document.createElement('button');
-    b.textContent = `${i + 1}. ${a}`;
+    b.textContent = a;
+    b.disabled = r.no.has(a);
     b.onclick = () => {
       if (!G.modal) return;
-      if (a !== right) { b.classList.add('no'); $('askFoot').textContent = wrong; G.sfx.wrong(); return; }
-      $('ask').hidden = true;
-      G.modal = false;
-      G.lock();
-      onRight();
+      G.closeGuess();
+      if (a === r.really) return r.unmask();
+      r.no.add(a); G.sfx.wrong();
+      G.say(`Nope, not a ${a.toLowerCase()}. Keep looking!`);
     };
     return b;
   }));
 };
+$('askBack').onclick = G.closeGuess;
 
 // ---------- sound (all made in code, no files) ----------
 let ac, master;
@@ -365,7 +329,6 @@ G.sfx = {
   },
   pop() { this.tone(rand(300, 420), 0.12, { to: rand(800, 1100), vol: 0.25 }); },
   click() { this.tone(900, 0.04, { to: 500, type: 'square', vol: 0.08 }); },
-  spot() { this.tone(880, 0.12, { vol: 0.14 }); this.tone(1320, 0.2, { vol: 0.14, at: 0.09 }); },
   wrong() { this.tone(240, 0.3, { to: 130, type: 'triangle', vol: 0.3 }); },
   good() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.28, { type: 'triangle', vol: 0.22, at: i * 0.09 })); },
   drop() { this.hiss(2.6, 300, 0.4, 3500); [262, 330, 392, 523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.6, { type: 'triangle', vol: 0.18, at: i * 0.16 })); },
@@ -377,7 +340,7 @@ G.mute = () => {
   if (master) master.gain.value = G.muted ? 0 : 0.5;
 };
 
-// ---------- moving, looking, using ----------
+// ---------- moving and looking ----------
 const view = $('view');
 let dragging = false, dragged = 0;
 G.noLock = false;
@@ -394,6 +357,7 @@ G.pause = on => { G.paused = on; $('paused').hidden = !on; if (on) { G.keys = {}
 
 document.addEventListener('pointerlockerror', () => { G.lockFails = (G.lockFails || 0) + 1; if (G.lockFails > 2) G.noLock = true; });
 document.addEventListener('pointerlockchange', () => {
+  if (G.locked() && G.modal) return G.unlock();   // the mouse was grabbed just as the question came up
   if (!G.locked() && !G.meantToUnlock && G.playing && !G.modal) G.pause(true);
   G.meantToUnlock = false;
 });
@@ -404,12 +368,12 @@ const look = e => {
 };
 view.addEventListener('mousedown', () => {
   if (!G.playing || G.modal) return;
-  if (G.locked()) return G.useFocus();
+  if (G.locked()) return G.act();
   G.lock();
   dragging = true; dragged = 0;
 });
 addEventListener('mouseup', () => {
-  if (dragging && G.noLock && dragged < 5 && G.playing && !G.modal) G.useFocus();
+  if (dragging && !G.locked() && dragged < 5) G.act();   // some browsers will not let us grab the mouse
   dragging = false;
 });
 addEventListener('mousemove', e => {
@@ -420,39 +384,18 @@ addEventListener('mousemove', e => {
 addEventListener('keydown', e => {
   if (!G.playing || e.ctrlKey || e.metaKey || e.altKey) return;
   if (G.modal) {
-    const b = $('askChoices').children[+e.key - 1];
-    if (b) b.click();
+    if (e.code === 'Escape') G.closeGuess();
     return;
   }
   if (G.paused) return;
-  if (/^(Arrow|Space)/.test(e.code)) e.preventDefault();
+  if (/^Arrow/.test(e.code)) e.preventDefault();
   G.keys[e.code] = true;
   if (e.repeat) return;
-  if (e.code === 'KeyE') G.useFocus();
-  if (e.code === 'KeyH') G.hint();
+  if (/^(KeyE|Space|Enter)$/.test(e.code)) { e.preventDefault(); G.act(); }
   if (e.code === 'KeyM') G.mute();
 });
 addEventListener('keyup', e => { G.keys[e.code] = false; });
 addEventListener('blur', () => { G.keys = {}; });
-
-G.useFocus = () => { if (G.focus && !G.modal && !G.paused && !G.moving) G.focus.on(); };
-
-const ray = new THREE.Raycaster(), spot = new THREE.Vector2();
-// The usable thing at a point on the screen (0, 0 is the middle)
-G.aim = (x, y) => {
-  ray.setFromCamera(spot.set(x, y), G.camera);
-  for (const h of ray.intersectObjects(G.room.uses.map(u => u.hit), false)) {
-    const u = h.object.userData.use;
-    if (h.distance <= u.range && u.label()) return u;
-  }
-  return null;
-};
-G.findFocus = () => {
-  const best = G.focus = G.aim(0, 0);
-  $('cross').classList.toggle('on', !!best);
-  $('prompt').hidden = !best;
-  if (best) $('promptText').textContent = best.label();
-};
 
 const push = (p, s, r) => {
   if (s.fn) return s.fn(p, r);
@@ -500,8 +443,6 @@ G.build = id => {
       if (o.isInstancedMesh || o.isLight) o.dispose && o.dispose();
     });
   }
-  G.focus = null;
-  G.note();
   const r = G.rooms[id]();
   G.room = r;
   const p = G.player;
@@ -528,8 +469,6 @@ G.go = id => {
 G.step = dt => {
   G.time += dt;
   G.walk(dt);
-  G.camera.updateMatrixWorld();
   G.room.update(dt);
-  G.showGoal();
-  if (G.playing && !G.modal && !G.paused) G.findFocus(); else { G.focus = null; $('prompt').hidden = true; }
+  G.showAct();
 };

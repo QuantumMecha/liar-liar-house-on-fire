@@ -1,4 +1,4 @@
-// Phones and tablets: left thumb walks, right thumb looks, tap a thing to use it.
+// Phones and tablets: left thumb walks, right thumb looks.
 G.touchOn = () => {
   if (G.touch) return;
   G.touch = G.noLock = true;
@@ -51,18 +51,14 @@ addEventListener('pointerdown', e => { if (e.pointerType === 'touch') G.touchOn(
       if (!f) continue;
       fingers.delete(t.identifier);
       if (f.walking) letGo();
-      if (e.type === 'touchend' && playing() && f.moved < 12 && performance.now() - f.at < 350) {
-        G.focus = G.aim(f.x / innerWidth * 2 - 1, 1 - f.y / innerHeight * 2) || G.focus;
-        G.useFocus();
-      }
+      if (e.type === 'touchend' && f.moved < 12 && performance.now() - f.at < 350) $('act').animate([{ scale: 1 }, { scale: 1.12 }, { scale: 1 }], 350);   // tapped something: point at the button
     }
   };
   view.addEventListener('touchend', up, { passive: false });
   view.addEventListener('touchcancel', up, { passive: false });
 }
 
-$('prompt').onclick = () => G.useFocus();
-$('hintKey').onclick = () => { if (!G.modal && !G.paused) G.hint(); };
+$('act').onclick = () => G.act();
 $('muteKey').onclick = () => G.mute();
 $('menuKey').onclick = () => { if (!G.modal) G.pause(true); };
 document.addEventListener('contextmenu', e => { if (G.touch) e.preventDefault(); });

@@ -3,6 +3,9 @@ G.list = [   // the order you play them in
   { id: 'jungle', color: '#4f8f4a' },
   { id: 'night', color: '#3d4a94' },
   { id: 'whale', color: '#4b7fa6', alive: true },
+  { id: 'dragon', color: '#a8473a', alive: true },
+  { id: 'octopus', color: '#8459a8', alive: true },
+  { id: 'beetle', color: '#5d7a3a', alive: true },
 ];
 G.next = () => (G.list.find(d => !G.save.solved[d.id]) || { id: 'dinner' }).id;
 G.nextLabel = () => G.next() === 'dinner' ? 'Go in to dinner' : 'On to the next room';
@@ -57,9 +60,8 @@ G.rooms.hallway = () => {
     s.add(ball(0.17, mat(lit ? '#ffe28a' : '#5a4038', lit ? { emissive: '#ffb52e', emissiveIntensity: 1.6 } : {}), i - (G.list.length - 1) / 2, 4.42, -6.83));
   });
   if (d && d.alive) r.ticks.push((dt, T) => { const k = Math.sin(T * 1.6); door.scale.set(1 + k * 0.025, 1 + k * 0.012, 1 + k * 0.3); });   // this one breathes
-  r.use(door, [0, 1.6, 0.2], [2.6, 3.6, 0.5], () => d ? `Open ${name}` : 'Go in to dinner', () => { r.tween(0.4, t => door.userData.open(t)); G.go(G.next()); }, 4.5);
+  r.act = () => [d ? `Open ${name}` : 'Go in to dinner', () => { r.tween(0.4, t => door.userData.open(t)); G.go(G.next()); }];
 
   r.hello = !d ? 'All the lights are on. Dinner is ready!' : d.alive ? 'Did that door just... breathe?' : n ? 'Another door. Something still smells of roast chicken.' : 'One door. Somewhere behind it, something smells of roast chicken.';
-  r.next = () => ['Open the door', 'Walk up to the door and open it.', [0, 3, -6.8]];
   return r;
 };

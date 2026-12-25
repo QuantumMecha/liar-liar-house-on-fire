@@ -9,26 +9,23 @@
 <meta name="theme-color" content="#1c1210">
 <title>Winner Winner Chicken Dinner</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍗</text></svg>">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <canvas id="view"></canvas>
 
 <div id="hud" hidden>
-  <div id="mark" hidden></div>
-  <div id="place"><b id="placeName"></b><p id="goal"></p><div id="note"></div><span id="odd"></span></div>
-  <div id="keys"><span id="hintKey"><kbd>H</kbd> Hint</span><span id="muteKey"><kbd>M</kbd> <i id="muteLabel">Mute</i></span><span id="menuKey" class="touchOnly">Menu</span></div>
+  <div id="place"><b id="placeName"></b></div>
+  <div id="keys"><span id="muteKey"><kbd>M</kbd> <i id="muteLabel">Mute</i></span><span id="menuKey" class="touchOnly">Menu</span></div>
   <div id="stick" class="touchOnly"><div id="knob"></div></div>
-  <div id="cross"></div>
-  <div id="prompt" hidden><kbd>E</kbd> <span id="promptText"></span></div>
   <div id="say" role="status"></div>
-  <div id="pocket" hidden>🗝️</div>
+  <button id="act" hidden><span class="keysOnly">Click: </span><span id="actText"></span></button>
 </div>
 
 <div id="ask" class="panel" hidden>
-  <p id="askText"></p>
+  <p>What is this room, really?</p>
   <div id="askChoices"></div>
-  <p class="small" id="askFoot">Press a number, or click.</p>
+  <button id="askBack" class="quiet">Keep looking</button>
 </div>
 
 <div id="paused" class="panel" hidden>
@@ -39,17 +36,16 @@
 
 <div id="title">
   <h1>Winner Winner<br>Chicken Dinner</h1>
-  <p>Every room in this house is wearing a costume.<br>Work out what each one really is, and dinner is yours.</p>
+  <p>Every room in this house is wearing a costume.<br>Look around, and work out what each one really is.</p>
   <button id="start">Go in</button>
   <ul class="touchOnly">
     <li>Turn your phone sideways</li>
     <li>Left thumb walks, right thumb looks</li>
-    <li>Tap things to use them</li>
   </ul>
   <ul class="keysOnly">
     <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk</li>
     <li>Mouse to look around</li>
-    <li><kbd>E</kbd> or click to use things</li>
+    <li>Click when you know what the room is</li>
     <li><kbd>Shift</kbd> run</li>
   </ul>
   <button id="wipe" class="quiet" hidden>Start over</button>
@@ -58,13 +54,17 @@
 <div id="fade"></div>
 
 <script src="vendor/three.min.js"></script>
-<script src="js/engine.js?v=2"></script>
-<script src="js/touch.js?v=2"></script>
-<script src="js/hallway.js?v=2"></script>
-<script src="js/jungle.js?v=2"></script>
-<script src="js/night.js?v=2"></script>
-<script src="js/whale.js?v=2"></script>
-<script src="js/dinner.js?v=2"></script>
-<script src="js/main.js?v=2"></script>
+<script src="js/engine.js?v=3"></script>
+<script src="js/touch.js?v=3"></script>
+<script src="js/hallway.js?v=3"></script>
+<script src="js/beast.js?v=3"></script>
+<script src="js/jungle.js?v=3"></script>
+<script src="js/night.js?v=3"></script>
+<script src="js/whale.js?v=3"></script>
+<script src="js/dragon.js?v=3"></script>
+<script src="js/octopus.js?v=3"></script>
+<script src="js/beetle.js?v=3"></script>
+<script src="js/dinner.js?v=3"></script>
+<script src="js/main.js?v=3"></script>
 </body>
 </html>

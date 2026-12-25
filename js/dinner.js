@@ -26,16 +26,16 @@ G.rooms.dinner = () => {
   const door = r.put(G.door(2, 3.3, '#d9832b'), 0, 0, 6.43, Math.PI);
 
   let eaten = false, breathing = 0, confetti = [];
-  r.use(table, [0, 1.5, 0], [1.8, 1.3, 1.8], () => eaten ? '' : 'Eat the chicken dinner', () => {
+  const eat = () => {
     eaten = true;
     G.sfx.good(); setTimeout(() => G.sfx.good(), 500);
     G.say('Winner winner, chicken dinner!', 5);
     for (let i = 0; i < 130; i++) { const c = mesh(new THREE.PlaneGeometry(0.09, 0.14), new THREE.MeshBasicMaterial({ color: ['#ffc34d', '#5aa9a3', '#e2483d', '#fff6e6', '#8fb0d9'][i % 5], side: THREE.DoubleSide }), 0, 1.8, -0.6); c.castShadow = false; c.userData = { v: new V3(rand(-2.6, 2.6), rand(3, 7), rand(-2.6, 2.6)), s: rand(2, 9) }; s.add(c); confetti.push(c); }
     r.tween(1.2, t => { bird.scale.setScalar(Math.max(0.001, 1 - t)); });
     r.after(6, () => { r.tween(3, t => { breathing = t; }); [0, 3, 6].forEach(k => r.after(k, () => { G.sfx.hiss(1.4, 160, 0.7, 260); G.sfx.tone(52, 0.5, { vol: 0.4 }); })); G.say('Hang on. Did that wall just breathe?', 6); });
-    r.after(14, () => G.say('To be continued. The door is still there, if you are quick.', 7));
-  }, 5);
-  r.use(door, [0, 1.6, 0.2], [2.4, 3.6, 0.6], () => 'Back to the hallway', () => { r.tween(0.4, t => door.userData.open(t)); G.go('hallway'); }, 4);
+    r.after(14, () => G.say('To be continued...', 7));
+  };
+  r.act = () => eaten ? ['Back to the hallway', () => { r.tween(0.4, t => door.userData.open(t)); G.go('hallway'); }] : ['Eat the chicken dinner', eat];
 
   const base = walls.map(w => w.position.clone());
   r.ticks.push((dt, T) => {
@@ -46,6 +46,5 @@ G.rooms.dinner = () => {
     for (const c of confetti) { const d = c.userData; if (c.position.y < 0.05) continue; d.v.y -= 6 * dt; d.v.y = Math.max(d.v.y, -1.1); c.position.addScaledVector(d.v, dt); d.v.x *= 1 - dt; d.v.z *= 1 - dt; c.rotation.x += d.s * dt; c.rotation.y += d.s * dt * 0.7; c.position.x = clamp(c.position.x, -5.6, 5.6); c.position.z = clamp(c.position.z, -6, 6); }
   });
   r.hello = 'Roast chicken, with all the trimmings. You earned it.';
-  r.next = () => eaten ? ['You won!', 'The door is behind you.', [0, 3, 6.4]] : ['Eat your dinner', 'Walk up to the table and eat!', [0, 2.6, -0.6]];
   return r;
 };
