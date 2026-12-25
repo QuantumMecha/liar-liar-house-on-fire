@@ -22,7 +22,11 @@ kbd { display: inline-block; min-width: 1.6em; padding: .05em .4em; margin-right
 .panel p:first-child { font-size: 1.25em; margin-bottom: 18px; text-wrap: balance; }
 #askChoices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 #askChoices button { padding: 14px 6px; }
-#askBack { margin-top: 10px; }
+#askForm { display: flex; gap: 10px; }
+#askType { flex: 1; min-width: 0; padding: 12px 16px; font: inherit; font-size: max(1.1em, 16px); color: #3a1d12; background: #fff6e6; border: 0; border-radius: 11px; user-select: text; -webkit-user-select: text; }
+#askType:focus-visible { outline: 3px solid #ffc34d; outline-offset: 2px; }
+#askNote:not(:empty) { margin-top: 12px; color: #ffc34d; }
+#askBack, #askMore { margin-top: 10px; }
 button { font: 700 1em/1 inherit; font-family: inherit; color: #3a1d12; background: #ffc34d; border: 0; border-radius: 11px;
   padding: 14px 20px; cursor: pointer; }
 button:hover { background: #ffd57e; }
@@ -54,6 +58,7 @@ body.touch { touch-action: none; user-select: none; -webkit-user-select: none; -
   border-radius: 50%; background: #fff3; border: 2px solid #fff6; }
 #knob { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px; border-radius: 50%; background: #fffb; }
 .touch .panel { max-height: 94vh; overflow: auto; touch-action: manipulation; }
+.touch #ask { top: calc(env(safe-area-inset-top) + 8px); transform: translateX(-50%); }   /* leaves room for the keyboard */
 .touch #title { overflow: auto; justify-content: safe center; touch-action: pan-y; }
 @media (max-height: 480px) {
   .touch { font-size: 15px; }

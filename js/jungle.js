@@ -323,6 +323,6 @@ G.rooms.jungle = () => {
     flies.forEach(f => { f.g.visible = calm > 0.5; const t = T * 0.5 + f.o; f.g.position.set(f.x + Math.sin(t) * 2.5, 2.2 + Math.sin(t * 2.3) * 0.8, f.z + Math.cos(t * 0.8) * 2.5); f.g.rotation.y = t; const w = Math.sin(T * 16 + f.o) * 0.9; f.a.rotation.z = w; f.b.rotation.z = w; });
   });
 
-  r.hello = 'Hot, green and noisy. A jungle, then. Probably.';
+  r.looks = 'a jungle'; r.hello = 'You are in a jungle. But what room of the house is it really?';
   return r;
 };

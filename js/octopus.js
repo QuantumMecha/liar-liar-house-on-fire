@@ -141,6 +141,6 @@ G.rooms.octopus = () => {
     bubbles.forEach(o => { o.position.y += o.userData.v * dt; o.position.x += Math.sin(T + o.userData.o) * dt * 0.3; if (o.position.y > 14.5) { o.position.y = 0; o.position.x = rand(-16, 16); } });
   });
 
-  r.hello = 'Purple. Wobbly. Full of bubbles. Two enormous eyes are looking at you.';
+  r.looks = 'the inside of an octopus'; r.hello = 'You are inside an octopus. But what room of the house is it really?';
   return r;
 };

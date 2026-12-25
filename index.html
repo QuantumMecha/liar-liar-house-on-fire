@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1c1210">
-<title>Winner Winner Chicken Dinner</title>
+<title>Liar, Liar, House on Fire</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍗</text></svg>">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <canvas id="view"></canvas>
@@ -23,8 +23,14 @@
 </div>
 
 <div id="ask" class="panel" hidden>
-  <p>What is this room, really?</p>
-  <div id="askChoices"></div>
+  <p><span id="askLooks"></span><br>What room of the house is it really?</p>
+  <form id="askForm" autocomplete="off">
+    <input id="askType" type="text" aria-label="Your guess" placeholder="Type your guess" maxlength="40" enterkeyhint="go" autocapitalize="none" autocomplete="off" spellcheck="false">
+    <button>Guess</button>
+  </form>
+  <p id="askNote" role="status"></p>
+  <div id="askChoices" hidden></div>
+  <button id="askMore" class="quiet" hidden>Show me some choices</button>
   <button id="askBack" class="quiet">Keep looking</button>
 </div>
 
@@ -35,8 +41,8 @@
 </div>
 
 <div id="title">
-  <h1>Winner Winner<br>Chicken Dinner</h1>
-  <p>Every room in this house is wearing a costume.<br>Look around, and work out what each one really is.</p>
+  <h1>Liar, Liar,<br>House on Fire</h1>
+  <p>This is a normal house, but every room is wearing a costume.<br>Look around, and work out which room you are really in.</p>
   <button id="start">Go in</button>
   <ul class="touchOnly">
     <li>Turn your phone sideways</li>
@@ -54,17 +60,18 @@
 <div id="fade"></div>
 
 <script src="vendor/three.min.js"></script>
-<script src="js/engine.js?v=3"></script>
-<script src="js/touch.js?v=3"></script>
-<script src="js/hallway.js?v=3"></script>
-<script src="js/beast.js?v=3"></script>
-<script src="js/jungle.js?v=3"></script>
-<script src="js/night.js?v=3"></script>
-<script src="js/whale.js?v=3"></script>
-<script src="js/dragon.js?v=3"></script>
-<script src="js/octopus.js?v=3"></script>
-<script src="js/beetle.js?v=3"></script>
-<script src="js/dinner.js?v=3"></script>
-<script src="js/main.js?v=3"></script>
+<script src="js/engine.js?v=4"></script>
+<script src="js/guess.js?v=4"></script>
+<script src="js/touch.js?v=4"></script>
+<script src="js/hallway.js?v=4"></script>
+<script src="js/beast.js?v=4"></script>
+<script src="js/jungle.js?v=4"></script>
+<script src="js/night.js?v=4"></script>
+<script src="js/whale.js?v=4"></script>
+<script src="js/dragon.js?v=4"></script>
+<script src="js/octopus.js?v=4"></script>
+<script src="js/beetle.js?v=4"></script>
+<script src="js/dinner.js?v=4"></script>
+<script src="js/main.js?v=4"></script>
 </body>
 </html>

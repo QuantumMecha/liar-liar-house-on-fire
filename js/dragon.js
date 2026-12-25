@@ -159,6 +159,6 @@ G.rooms.dragon = () => {
     const up = T % 7; toast.forEach(o => { o.position.y = up < 0.25 ? 3.2 + up * 8 : up < 0.5 ? 5.2 - (up - 0.25) * 4 : up < 5 ? 4.2 : lerp(4.2, 3.2, Math.min(1, up - 5)); });
   });
 
-  r.hello = 'Hot. Scaly. Something in here is growling. You are inside something with a fire in its belly.';
+  r.looks = 'the inside of a dragon'; r.hello = 'You are inside a dragon. But what room of the house is it really?';
   return r;
 };

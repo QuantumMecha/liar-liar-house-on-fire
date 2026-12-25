@@ -258,6 +258,6 @@ G.rooms.night = () => {
     flies.forEach(f => { const d = f.userData, t = T * 0.4 + d.o; f.position.set(d.x + Math.sin(t) * 2, 1.4 + Math.sin(t * 1.7) * 0.8, d.z + Math.cos(t * 1.2) * 2); f.visible = !r.done && f.position.distanceTo(G.camera.position) > 3; f.material.opacity = 0.5 + Math.sin(T * 3 + d.o) * 0.5; });
   });
 
-  r.hello = 'Outside at last. Quiet hills, and a very bright moon.';
+  r.looks = 'a village at night'; r.hello = 'You are outside, at night. But what room of the house is it really?';
   return r;
 };

@@ -123,12 +123,12 @@ class Room {
   constructor({ id, name, x, z, spawn, yaw = 0 }) {
     Object.assign(this, { id, name, hx: x, hz: z, spawn, yaw });
     this.scene = new THREE.Scene();
-    this.solids = []; this.pairs = []; this.jobs = []; this.ticks = []; this.no = new Set();
+    this.solids = []; this.pairs = []; this.jobs = []; this.ticks = []; this.no = new Set(); this.tries = 0;
     this.wipe = G.newWipe();
     this.heightAt = () => 0;
     this.done = false;
     // The one thing you can do: what the button says, and what it does
-    this.act = () => this.done ? [G.nextLabel(), () => G.go(G.next())] : ['I know what this room is!', G.guess];
+    this.act = () => this.done ? [G.nextLabel(), () => G.go(G.next())] : ['I know what this room is!', () => G.guess()];
   }
   put(o, x = 0, y = 0, z = 0, ry = 0) { o.position.set(x, y, z); o.rotation.y = ry; this.scene.add(o); return o; }
   // Things you bump into. `when`: 'both', 'fake' (only in costume) or 'real' (only once revealed).
@@ -262,32 +262,6 @@ G.showAct = () => {
   if (label !== actLabel) $('actText').textContent = actLabel = label;
   $('act').hidden = !G.canAct();
 };
-
-// The question. The same nine answers in every room, so they give nothing away.
-const ANSWERS = ['Kitchen', 'Bedroom', 'Library', 'Garage', 'Bathroom', 'Classroom', 'Living room', 'Laundry', 'Garden shed'];
-G.closeGuess = () => { $('ask').hidden = true; G.modal = false; G.lock(); };
-G.guess = () => {
-  const r = G.room;
-  G.dropTouches();
-  G.keys = {};
-  G.modal = true;
-  G.unlock();
-  $('ask').hidden = false;
-  $('askChoices').replaceChildren(...ANSWERS.map(a => {
-    const b = document.createElement('button');
-    b.textContent = a;
-    b.disabled = r.no.has(a);
-    b.onclick = () => {
-      if (!G.modal) return;
-      G.closeGuess();
-      if (a === r.really) return r.unmask();
-      r.no.add(a); G.sfx.wrong();
-      G.say(`Nope, not a ${a.toLowerCase()}. Keep looking!`);
-    };
-    return b;
-  }));
-};
-$('askBack').onclick = G.closeGuess;
 
 // ---------- sound (all made in code, no files) ----------
 let ac, master;

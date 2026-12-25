@@ -187,6 +187,6 @@ G.rooms.whale = () => {
     dangle.rotation.z = Math.sin(T * 1.25) * 0.03;
   });
 
-  r.hello = 'Dark. Warm. A bit squishy. You are inside something very, very big.';
+  r.looks = 'the inside of a whale'; r.hello = 'You are inside a whale. But what room of the house is it really?';
   return r;
 };

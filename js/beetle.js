@@ -138,6 +138,6 @@ G.rooms.beetle = () => {
     const q = T * 0.7 % 1; drop.position.y = lerp(4.4, 0.1, q * q);
   });
 
-  r.hello = 'Green. Shiny. Click, click, click. You are inside something with a very hard shell.';
+  r.looks = 'the inside of a giant beetle'; r.hello = 'You are inside a giant beetle. But what room of the house is it really?';
   return r;
 };
