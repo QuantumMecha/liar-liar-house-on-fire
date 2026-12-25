@@ -28,3 +28,5 @@ Add `#jungle`, `#night` or `#whale` to the address to jump straight to a room.
 
 `r.pair('name', costume, realThing)` makes a thing in disguise. `r.reveal('name')` drops its costume.
 `r.next` returns what to do now: `[short goal, longer hint, [x, y, z] for the arrow]`. Never name the real room in it.
+
+When you change any `.js` or `.css` file, bump every `?v=` in `index.html`. Otherwise browsers can mix old and new files, and the game freezes.
