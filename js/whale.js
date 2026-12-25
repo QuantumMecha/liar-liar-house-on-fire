@@ -4,8 +4,8 @@ G.rooms.whale = () => {
   r.realName = 'The Living Room';
   const s = r.scene, H = 16;
   const PING = [262, 330, 392, 494, 587], TINT = ['#ff6b5e', '#ffb52e', '#58d07a', '#4db4ff', '#c58bff'];
-  const song = r.song = (() => { let g; do g = shuffle([0, 1, 2, 3, 4]).slice(0, 4); while (g.every((v, i) => !i || v > g[i - 1])); return g; })();
-  let awake = false, sung = false, feather = false, tickles = 0, sneezed = false, life = 0, shake = 0, gust = 0;
+  const song = r.song = (() => { let g; do g = shuffle([0, 1, 2, 3, 4]).slice(0, 3); while (g.every((v, i) => !i || v > g[i - 1])); return g; })();
+  let awake = false, heard = false, sung = false, feather = false, tickles = 0, sneezed = false, life = 0, shake = 0, gust = 0;
 
   // ----- light -----
   s.background = new THREE.Color('#2a0d14');
@@ -79,10 +79,16 @@ G.rooms.whale = () => {
   let beat = 0, step = -1, spotOff = 0;
   r.use(chest, [0, 4.4, 0.6], [5.4, 7, 5], () => r.shown('heart') ? 'Look at the grandfather clock' : awake ? 'Listen to the heart' : 'Give the big still heart a push', () => {
     if (r.shown('heart')) return G.say('Tick, tock. As steady as a heartbeat.');
-    if (awake) return G.say('Ba-dum, ba-dum. It hums the same four notes again and again, and little lights blink on it. Four different numbers of lights.', 7);
+    if (awake) {
+      if (!heard) {
+        heard = true; G.sfx.spot();
+        G.note(song.map(n => c => { const cols = n > 2 ? 2 : 1, rows = Math.ceil((n + 1) / cols); c.fillStyle = '#3b1420'; c.fillRect(0, 0, 96, 96); c.fillStyle = TINT[n]; for (let k = 0; k <= n; k++) { const row = Math.floor(k / cols), alone = cols === 1 || row === rows - 1 && (n + 1) % cols; c.beginPath(); c.arc(48 + (alone ? 0 : (k % cols - 0.5) * 34), 48 + (row - (rows - 1) / 2) * 29, 12, 0, 7); c.fill(); } }));
+      }
+      return G.say('Ba-dum, ba-dum. It is humming a tune with three notes. The teeth have the same dots.', 6);
+    }
     awake = true; step = -3; beat = 0;
     G.sfx.tone(60, 0.5, { vol: 0.5 });
-    G.say('Ba-dum! It starts beating. The walls take a deep breath, and somewhere an eye opens.', 6);
+    G.say('Ba-dum! It starts beating, and hums a little tune.', 6);
   }, 8);
 
   // ----- the mouth, which is a piano -----
@@ -98,7 +104,7 @@ G.rooms.whale = () => {
   piano.add(box(0.9, 0.5, 1.7, '#231612', -3.45, 3.1, 0.1));
   r.pair('mouth', lips, piano, { parent: mouth });
   r.block(0, -14.8, 15.4, 5);
-  let played = [];
+  const played = [];
   const teeth = [0, 1, 2, 3, 4].map(i => {
     const g = new THREE.Group(); g.position.set((i - 2) * 2.3, 1.4, 1.4); mouth.add(g);
     const dots = (z, y, flat) => [...Array(i + 1)].map((_, k) => { const cols = i > 2 ? 2 : 1, rows = Math.ceil((i + 1) / cols), row = Math.floor(k / cols), last = row === rows - 1 && (i + 1) % cols; const o = ball(0.2, new THREE.MeshStandardMaterial({ color: TINT[i], emissive: TINT[i], emissiveIntensity: 0.55, roughness: 0.4 }), last || cols === 1 ? 0 : (k % cols - 0.5) * 0.62, y - (row - (rows - 1) / 2) * 0.58, z, 12); if (flat) o.scale.z = 0.35; return o; });
@@ -111,18 +117,17 @@ G.rooms.whale = () => {
       r.tween(0.35, t => { g.position.y = 1.4 - Math.sin(t * Math.PI) * 0.35; });
       if (sung || r.done) return;
       if (!awake) return G.say('Ping! The tooth plays a note. Nothing stirs.');
-      played.push(i);
-      if (played.some((v, k) => v !== song[k])) {
-        const good = played.length > 1; played = i === song[0] ? [i] : [];
-        G.say(good ? 'The heart skips a beat. That was not its song. Start again from the first note.' : 'The heart does not know that one. Which note does its song start with?', 4);
-      } else if (played.length === 4) sing();
-      else G.say(['', 'Ba-dum! The heart likes that one. What comes next?', 'Two right! The heart beats a bit louder.', 'Three right! One more note.'][played.length], 4);
+      if (!heard) return G.say('The big heart is beating out a tune. Go and listen to it first.');
+      if (played.includes(i)) return G.say('You have done that one. What comes next?');
+      if (i !== song[played.length]) { G.sfx.wrong(); return G.say('Not that one yet. Count the dots on the teeth.'); }
+      G.tick(played.length); played.push(i);
+      if (played.length === song.length) sing(); else G.say(`Yes! ${played.length} of ${song.length}.`);
     }, 6);
     return g;
   });
   const ping = (i, vol) => { G.sfx.tone(PING[i], 0.7, { type: 'triangle', vol }); G.sfx.tone(PING[i] * 2, 0.35, { vol: vol * 0.35 }); };
   const sing = () => {
-    sung = true; shake = 0.5;
+    sung = true; shake = 0.5; G.note();
     song.forEach((n, i) => { G.sfx.tone(PING[n] / 2, 1.1, { to: PING[n] / 2 * 1.12, vol: 0.4, at: 0.5 + i * 0.42 }); G.sfx.tone(PING[n], 1.1, { to: PING[n] * 1.1, vol: 0.14, at: 0.55 + i * 0.42 }); });
     G.say('"Ooooo-OOOOO-ooo!" The whale sings along! Its teeth were piano keys all this time.', 6);
     r.reveal('mouth', 0.6); r.reveal('heart', 2);
@@ -154,7 +159,7 @@ G.rooms.whale = () => {
   const feathers = () => { const g = new THREE.Group(); for (let i = 0; i < 26; i++) { const a = i * 2.4, y = 1.5 + (i % 9) * 0.14; g.add(turn(size(ball(0.3, plume[i % 3], Math.cos(a) * 0.32, y, Math.sin(a) * 0.32, 8), 0.5, 1.2, 0.5), Math.sin(a) * 0.9, 0, -Math.cos(a) * 0.9)); } g.add(cyl(0.09, 0.11, 1.7, '#8a5232', 0, 0.7, 0)); return g; };
   const fluff = r.put(feathers(), 1, 1, -0.6); fluff.visible = false; fluff.rotation.z = 0.5;
   const held = feathers(); held.scale.setScalar(0.32); held.visible = false; s.add(held); held.traverse(o => { o.castShadow = false; });
-  r.use(null, [1, 1.4, -0.6], [3.4, 3, 2.6], () => fluff.visible ? 'Pick up the fluffy thing' : '', () => { fluff.visible = false; feather = held.visible = true; G.sfx.good(); G.say('A very tickly feather. What would a whale hate you to tickle?'); }, 6);
+  r.use(null, [1, 1.4, -0.6], [3.4, 3, 2.6], () => fluff.visible ? 'Pick up the feather' : '', () => { fluff.visible = false; feather = held.visible = true; G.sfx.good(); G.say('A very tickly feather. Go and tickle something!'); }, 6);
 
   // ----- the dangly thing at the back of a throat, which is a lamp -----
   const dangle = r.put(new THREE.Group(), -7, H - 0.6, -3);
@@ -179,7 +184,7 @@ G.rooms.whale = () => {
   const sneeze = () => {
     swell = 0; shake = 1.4; gust = 1; held.visible = false;
     G.sfx.hiss(1.1, 900, 0.9, 300); G.sfx.tone(320, 0.7, { to: 70, type: 'sawtooth', vol: 0.25 });
-    G.say('AAAH-CHOOOO! Something gold shoots out and lands by the tongue... sofa... whatever it is.', 7);
+    G.say('AAAH-CHOOOO! A key shoots out and lands by the sofa.', 7);
     for (let i = 0; i < 90; i++) { const o = ball(rand(0.06, 0.2), new THREE.MeshBasicMaterial({ color: ['#cfeaf5', '#ffffff', '#a8dcef'][i % 3], transparent: true, opacity: 0.8 }), rand(-4, 4), rand(3, 7), -14, 6); o.castShadow = false; o.userData.v = new V3(rand(-6, 6), rand(1, 7), rand(12, 28)); s.add(o); drops.push(o); }
     r.reveal('dangle', 0.4); r.reveal('lungs', 0.7);
     key.visible = true;
@@ -187,7 +192,7 @@ G.rooms.whale = () => {
   };
   const key = G.keyModel(); key.visible = false; s.add(key);
   let keyDown = false;
-  r.use(key, [0, 0, 0], [2.6, 2.6, 2.6], () => keyDown ? 'Take the key' : '', () => { keyDown = false; key.visible = false; r.hasKey = true; G.sfx.good(); G.showPlace(); G.say('A slightly soggy key! There was an oddly flat bit of skin right where you came in.'); }, 6);
+  r.use(key, [0, 0, 0], [2.6, 2.6, 2.6], () => keyDown ? 'Take the key' : '', () => { keyDown = false; key.visible = false; r.hasKey = true; G.sfx.good(); G.showPlace(); G.say('A soggy key! Take it back to where you came in.'); }, 6);
 
   // ----- odd things -----
   const socket = r.put(new THREE.Group(), -14.6, 0, -10, Math.PI / 2 - 0.35);
@@ -297,7 +302,7 @@ G.rooms.whale = () => {
       if (beat > 0.95) {
         beat = 0; step++; pulse = 1;
         const far = Math.hypot(G.player.pos.x - 14, G.player.pos.z + 7), vol = clamp(1.3 - far / 26, 0.35, 1);
-        if (!sung && step >= 0) { const n = song[step % 6]; if (n !== undefined) { note(n, true); spotOff = 0.6; ping(n, 0.17 * vol); } }
+        if (!sung && step >= 0) { const n = song[step % 5]; if (n !== undefined) { note(n, true); spotOff = 0.6; ping(n, 0.17 * vol); } }
         if (r.done || r.shown('heart')) G.sfx.tone(step % 2 ? 900 : 1150, 0.03, { type: 'square', vol: 0.025 * vol });
         else { G.sfx.tone(62, 0.16, { to: 45, vol: 0.4 * vol }); G.sfx.tone(55, 0.18, { to: 40, vol: 0.3 * vol, at: 0.2 }); }
       }
@@ -326,9 +331,17 @@ G.rooms.whale = () => {
 
   r.shown = n => r.pairs.some(p => p.name === n && p.shown);
   r.hello = 'Dark. Warm. A bit squishy. You are inside something very, very big.';
-  r.hint = () => r.done ? 'The door is where you came in.' : r.hasKey ? 'There is a very flat bit of skin with a keyhole, right where you came in.'
-    : sneezed ? 'The key landed near the sofa.' : feather ? 'Find the dangly thing hanging from the roof, over on the left. Tickle it, more than once.'
-      : sung ? 'Look on the floor in front of the sofa.' : awake ? 'Watch the heart. Each beat lights up some dots. The teeth have dots too. Tap the teeth in the same order.'
-        : 'It is very quiet in here. The big red lump on the right ought to be beating.';
+  r.next = () => {
+    if (r.done) return ['Go through the door', 'The door is where you came in.', [0, 5, 16.6]];
+    if (r.hasKey) return ['Take the key to the flat bit of skin', 'It is right where you came in. It has a keyhole.', [0, 5, 16.6]];
+    if (keyDown) return ['Get the key', 'It landed near the sofa.', [1, 2.4, 2.4]];
+    if (sneezed) return ['Hold on tight!', 'The whale is about to sneeze.'];
+    if (feather) return ['Tickle the dangly thing', 'It hangs down from the roof, on the left. Tickle it three times.', [-7, 9, -3]];
+    if (fluff.visible) return ['Pick up the feather', 'It is on the floor in front of the sofa.', [1, 3, -0.6]];
+    if (sung) return ['Listen to the whale sing', 'What a lovely voice.'];
+    if (heard) return ['Tap the teeth in this order', 'Count the dots on each tooth. Match them from left to right.', [(song[played.length] - 2) * 2.3, 4.8, -13.2]];
+    if (awake) return ['Listen to the heart', 'Go back to the big red heart and listen to its tune.', [15, 7.6, -7]];
+    return ['Wake up the big red heart', 'It is on the right, and it is not beating. Give it a push.', [15, 7.6, -7]];
+  };
   return r;
 };

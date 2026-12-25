@@ -136,7 +136,7 @@ G.rooms.jungle = () => {
   for (let i = 0; i < 14; i++) { const b = ball(0.3, new THREE.MeshBasicMaterial({ color: '#f4feff', transparent: true, opacity: 0.8 }), 0, 0, 0, 8); b.castShadow = false; b.userData.o = Math.random() * 6; s.add(b); spray.push(b); }
 
   const on = { red: false, blue: true };
-  let flow = 1, warmth = 0, foggy = false, drained = false;
+  let flow = 1, warmth = 0, foggy = false, read = false, drained = false;
   const flowers = {};
   const flower = (key, z, color, dark) => {
     const spin = new THREE.Group(); spin.position.set(-13.35, 2, z);
@@ -156,10 +156,8 @@ G.rooms.jungle = () => {
       r.tween(0.5, t => { spin.rotation.x = a + smooth(t) * Math.PI / 2 * (on[key] ? 1 : -1); });
       G.sfx.tone(500, 0.35, { to: 760, type: 'triangle', vol: 0.09 });
       if (foggy) return;
-      if (on.red && !on.blue) return steamUp();
-      G.say(on.red ? 'The flower turns round with a squeak. The waterfall goes lukewarm.'
-        : on.blue ? 'The flower turns back. The waterfall is running cold again.'
-          : 'The flower turned round, and the waterfall switched off. Waterfalls do not do that.');
+      if (key === 'red') { on.blue = false; return steamUp(); }
+      G.say(on.blue ? 'Brrr! Freezing cold again. Try the red one.' : 'The waterfall stops. It was very cold water. Try the red one.');
     });
   };
   r.shown = n => r.pairs.some(p => p.name === n && p.shown);
@@ -168,7 +166,7 @@ G.rooms.jungle = () => {
 
   const steamUp = () => {
     foggy = true;
-    G.say('Hot! Steam rolls through the trees. Something across the jungle squeaks, like a finger on glass.', 7);
+    G.say('Hot! Steam fills the jungle. Drawings are appearing on the silver lake.', 7);
     r.reveal('taps', 0.9);
     r.tween(4, t => paintMirror(smooth(t)));
     r.after(2.4, () => { for (let i = 0; i < 4; i++) G.sfx.tone(1500, 0.18, { to: 2100, vol: 0.05, at: i * 0.35 }); });
@@ -203,9 +201,10 @@ G.rooms.jungle = () => {
   r.pair('mirror', frameFake, frameReal);
   r.block(MX, -14.9, 10, 1.4);
   r.use(null, [MX, 4.5, -14.4], [8, 9, 0.5], () => foggy ? 'Read the misty writing' : 'Look at the silver lake', () => {
-    if (!foggy) return G.say('A lake, standing on its side. Cold and flat, and somebody in there is copying everything you do.');
+    if (!foggy) return G.say('A lake, standing on its side. Somebody in there is copying everything you do.');
     r.reveal('mirror');
-    G.say('Four little drawings in the mist, one after another. You have seen those drawings on somebody.');
+    if (!read) { read = true; G.sfx.spot(); G.note(order.map(k => c => { c.strokeStyle = '#3a4a2a'; c.lineWidth = 8; c.lineCap = c.lineJoin = 'round'; drawSymbol(c, k, 48, 48, 30); })); }
+    G.say('Four drawings! The frogs have the same ones on their tummies.');
   }, 9);
 
   // ----- four frogs -----
@@ -214,7 +213,8 @@ G.rooms.jungle = () => {
   r.pair('frogs', log, shelf);
   r.block(15.7, 1.5, 2.6, 11.8);
   const lined = frogOrder => { let o; do o = shuffle(SYMBOLS); while (o.join() === frogOrder.join()); return o; };
-  let sung = [], sangAll = false;
+  const sung = [];
+  let sangAll = false;
   const frogs = lined(order).map((kind, i) => {
     const g = new THREE.Group(); g.position.set(15.5, 1.68, i * 2.7 - 2.55); g.rotation.y = -Math.PI / 2; s.add(g);
     const skin = ['#6cbb3c', '#3fae7a', '#a3bf3a', '#4a9fc0'][i], label = new THREE.MeshStandardMaterial({ map: picture(256, 256, (c, a) => {
@@ -231,17 +231,14 @@ G.rooms.jungle = () => {
       if (sangAll) { G.sfx.tone(320, 0.15, { to: 700, vol: 0.2 }); return bubble(g, 5); }
       G.sfx.tone([196, 247, 294, 392][i], 0.32, { to: [180, 230, 270, 360][i], type: 'sawtooth', vol: 0.14 });
       bubble(g, 2);
-      if (kind !== order[sung.length]) {
-        const any = sung.length; sung = []; frogs.forEach(f => { f.label.emissiveIntensity = 0; });
-        if (any) { G.sfx.wrong(); G.say('Wrong frog. They all go quiet.'); }
-        else G.say(foggy ? 'It burps a bubble, but it was not this frog\'s turn.' : 'It burps a perfect soap bubble. There is a drawing on its tummy.');
-        return;
-      }
-      sung.push(kind); label.emissiveIntensity = 0.45;
-      if (sung.length < 4) return G.say(`${sung.length} of 4. This one keeps humming.`);
-      sangAll = true;
+      if (!read) return G.say(foggy ? 'There is a drawing on its tummy. There are drawings on the silver lake too. Go and look!' : 'Burp! There is a drawing on its tummy.');
+      if (sung.includes(kind)) return G.say('This one is already humming.');
+      if (kind !== order[sung.length]) { G.sfx.wrong(); return G.say('Not this one yet. Find the frog with the next drawing.'); }
+      G.tick(sung.length); sung.push(kind); label.emissiveIntensity = 0.45;
+      if (sung.length < 4) { G.sfx.spot(); return G.say(`Yes! ${sung.length} of 4.`); }
+      sangAll = true; G.note();
       G.sfx.good();
-      G.say('All four frogs hum together, and the wall of vines by the pond swishes open.', 6);
+      G.say('All four frogs hum together, and the vines by the pond swish open!', 6);
       frogs.forEach(f => { f.label.emissiveIntensity = 0; });
       r.reveal('frogs', 0.8);
       openCurtain();
@@ -288,7 +285,7 @@ G.rooms.jungle = () => {
   const beads = new THREE.Group(); beads.position.set(PX, 4.4, PZ + 1.6); s.add(beads);
   for (let i = 0; i < 26; i++) beads.add(ball(0.13, chrome(), Math.sin(i * 0.5) * 0.04, -i * 0.25, i > 13 ? (i - 13) * 0.05 : 0, 9));
   beads.add(cyl(0.6, 0.5, 0.35, '#2d3338', 0, -6.55, 0.6));
-  r.use(beads, [0, -2, 0], [1.3, 4.6, 1.6], () => drained ? '' : 'Pull the beady vine', () => {
+  r.use(beads, [0, -2, 0], [1.3, 4.6, 1.6], () => drained ? '' : 'Pull the silver vine', () => {
     drained = true;
     G.sfx.tone(140, 0.5, { to: 70, type: 'triangle', vol: 0.3 });
     r.tween(0.8, t => { beads.position.y = 4.4 + smooth(t) * 1.7; });
@@ -305,7 +302,7 @@ G.rooms.jungle = () => {
   const key = r.put(G.keyModel(), -8.6, -2.2, -5.4, 0.6); key.rotation.x = -1.2;
   r.use(key, [0, 0, 0], [2.4, 1.8, 1.8], () => key.visible && drained && !water.visible ? 'Pick up the key' : '', () => {
     key.visible = false; r.hasKey = true; G.sfx.good(); G.showPlace();
-    G.say('A key! Now, where was the way out? You came in between the trees.');
+    G.say('A key! Take it back to where you came in.');
   }, 6);
 
   // ----- the yellow bird -----
@@ -444,9 +441,15 @@ G.rooms.jungle = () => {
   });
 
   r.hello = 'Hot, green and noisy. A jungle, then. Probably.';
-  r.hint = () => r.done ? 'The door is where you came in.' : r.hasKey ? 'A tree near where you came in is very flat, and has a keyhole.'
-    : drained ? 'Walk down to the bottom of the empty pond.' : sangAll ? 'The vines have moved. Go round behind the pond and pull the beady silver vine.'
-      : r.shown('mirror') ? 'Boop the frogs in the same order as the drawings in the mist, left to right.' : foggy ? 'Go and look at the silver lake, now it has steamed up.'
-        : 'Two flowers grow by the waterfall, one red and one blue. Where else do you see red and blue side by side? Try only the red.';
+  r.next = () => {
+    if (r.done) return ['Go through the door', 'The door is where you came in.', [0, 5, 14.6]];
+    if (r.hasKey) return ['Take the key to the flat tree', 'The flat tree is where you came in. It has a keyhole.', [0, 5, 14.6]];
+    if (drained && water.visible) return ['Watch the pond drain', 'Glug, glug, glug.'];
+    if (drained) return ['Get the key', 'It is at the bottom of the empty pond. Walk down and pick it up.', [-8.6, -1.4, -5.4]];
+    if (sangAll) return ['Pull the silver vine', 'Go round behind the pond. The silver vine hangs down where the green vines opened.', [PX, 3.4, PZ + 1.6]];
+    if (read) { const f = frogs.find(f => f.kind === order[sung.length]).g.position; return ['Tap the frogs in this order', 'Look at the drawings on their tummies. Match them from left to right.', [f.x, 4.6, f.z]]; }
+    if (foggy) return ['Look at the silver lake', 'It steamed up, and now there are drawings on it.', [MX, 6, -14.6]];
+    return ['Warm up the waterfall', 'Touch the red flower next to the waterfall. Red means hot!', [-13.2, 3.4, 0.2]];
+  };
   return r;
 };

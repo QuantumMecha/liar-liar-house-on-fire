@@ -46,6 +46,6 @@ G.rooms.dinner = () => {
     for (const c of confetti) { const d = c.userData; if (c.position.y < 0.05) continue; d.v.y -= 6 * dt; d.v.y = Math.max(d.v.y, -1.1); c.position.addScaledVector(d.v, dt); d.v.x *= 1 - dt; d.v.z *= 1 - dt; c.rotation.x += d.s * dt; c.rotation.y += d.s * dt * 0.7; c.position.x = clamp(c.position.x, -5.6, 5.6); c.position.z = clamp(c.position.z, -6, 6); }
   });
   r.hello = 'Roast chicken, with all the trimmings. You earned it.';
-  r.hint = () => eaten ? 'The door is behind you.' : 'Eat!';
+  r.next = () => eaten ? ['You won!', 'The door is behind you.', [0, 3, 6.4]] : ['Eat your dinner', 'Walk up to the table and eat!', [0, 2.6, -0.6]];
   return r;
 };

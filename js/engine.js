@@ -132,7 +132,7 @@ class Room {
     this.solids = []; this.uses = []; this.pairs = []; this.jobs = []; this.ticks = []; this.found = new Set();
     this.wipe = G.newWipe();
     this.heightAt = () => 0;
-    this.hint = () => 'Have a good look around.';
+    this.next = () => [];   // what to do now: [short goal, longer hint, where it is]
     this.hasKey = false; this.done = false;
   }
   put(o, x = 0, y = 0, z = 0, ry = 0) { o.position.set(x, y, z); o.rotation.y = ry; this.scene.add(o); return o; }
@@ -276,9 +276,33 @@ G.say = (text, sec) => {
 G.showPlace = () => {
   const r = G.room;
   $('placeName').textContent = r.name;
-  $('odd').textContent = r.oddTotal ? `Odd things spotted: ${r.found.size} of ${r.oddTotal}` : '';
+  $('odd').textContent = r.oddTotal ? `Bonus finds: ${r.found.size} of ${r.oddTotal}` : '';
   $('pocket').hidden = !r.hasKey;
 };
+// The goal on screen, and the arrow that Hint puts over the thing you need
+let goal = '', markGoal = '', markTill = 0;
+const at3 = new V3();
+G.hint = () => { const [now, hint] = G.room.next(); if (hint) G.say(hint); markGoal = now; markTill = G.time + 9; };
+G.showGoal = () => {
+  const [now = '', , at] = G.room.next(), m = $('mark');
+  if (now !== goal) $('goal').textContent = goal = now;
+  m.hidden = !at || now !== markGoal || G.time > markTill || !G.playing || G.modal || G.paused;
+  if (m.hidden) return;
+  const c = G.camera, tall = Math.tan(c.fov * Math.PI / 360);
+  at3.set(...at).applyMatrix4(c.matrixWorldInverse);
+  const deep = Math.max(0.01, Math.abs(at3.z));
+  let x = at3.x / deep / tall / c.aspect, y = at3.y / deep / tall;
+  if (at3.z > 0) { x = x < 0 ? -9 : 9; y = 0; }   // behind you
+  const X = clamp(x, -0.88, 0.88), Y = clamp(y, -0.6, 0.45), off = X !== x || Y !== y;
+  m.style.left = (X + 1) * 50 + '%'; m.style.top = (1 - Y) * 50 + '%';
+  m.style.setProperty('--turn', off ? Math.atan2(X - x, Y - y) + 'rad' : '0rad');
+};
+// A picture note of what you have to match, so there is nothing to remember
+G.note = (pics, inOrder = true) => {
+  $('note').className = inOrder ? 'order' : '';
+  $('note').replaceChildren(...(pics || []).map(draw => { const c = document.createElement('canvas'); c.width = c.height = 96; draw(c.getContext('2d')); return c; }));
+};
+G.tick = i => { const c = $('note').children[i]; if (c) c.classList.add('done'); };
 G.ask = (text, answers, right, wrong, onRight) => {
   G.dropTouches();
   G.modal = true;
@@ -405,7 +429,7 @@ addEventListener('keydown', e => {
   G.keys[e.code] = true;
   if (e.repeat) return;
   if (e.code === 'KeyE') G.useFocus();
-  if (e.code === 'KeyH') G.say(G.room.hint());
+  if (e.code === 'KeyH') G.hint();
   if (e.code === 'KeyM') G.mute();
 });
 addEventListener('keyup', e => { G.keys[e.code] = false; });
@@ -477,6 +501,7 @@ G.build = id => {
     });
   }
   G.focus = null;
+  G.note();
   const r = G.rooms[id]();
   G.room = r;
   const p = G.player;
@@ -503,6 +528,8 @@ G.go = id => {
 G.step = dt => {
   G.time += dt;
   G.walk(dt);
+  G.camera.updateMatrixWorld();
   G.room.update(dt);
+  G.showGoal();
   if (G.playing && !G.modal && !G.paused) G.findFocus(); else { G.focus = null; $('prompt').hidden = true; }
 };

@@ -60,6 +60,6 @@ G.rooms.hallway = () => {
   r.use(door, [0, 1.6, 0.2], [2.6, 3.6, 0.5], () => d ? `Open ${name}` : 'Go in to dinner', () => { r.tween(0.4, t => door.userData.open(t)); G.go(G.next()); }, 4.5);
 
   r.hello = !d ? 'All the lights are on. Dinner is ready!' : d.alive ? 'Did that door just... breathe?' : n ? 'Another door. Something still smells of roast chicken.' : 'One door. Somewhere behind it, something smells of roast chicken.';
-  r.hint = () => 'Walk up to the door and open it.';
+  r.next = () => ['Open the door', 'Walk up to the door and open it.', [0, 3, -6.8]];
   return r;
 };

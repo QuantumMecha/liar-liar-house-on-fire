@@ -14,6 +14,8 @@ Or double-click `index.html`. Nothing to install. Works on a computer or a phone
 - On a phone: left thumb walks, right thumb looks, tap things to use them.
 - Hint: H. Mute: M. Pause: Esc
 
+The goal on screen always says what to do next, a picture note shows anything you have to match, and Hint puts an arrow over the thing you need. Wrong taps never undo your progress.
+
 Rooms, in order: the jungle, the night sky, the whale. There is only ever one door to go through, and finishing a room leads straight into the next. The game never names a room before you solve it.
 
 Add `#jungle`, `#night` or `#whale` to the address to jump straight to a room.
@@ -25,3 +27,4 @@ Add `#jungle`, `#night` or `#whale` to the address to jump straight to a room.
 3. Add its `<script>` line to `index.html`.
 
 `r.pair('name', costume, realThing)` makes a thing in disguise. `r.reveal('name')` drops its costume.
+`r.next` returns what to do now: `[short goal, longer hint, [x, y, z] for the arrow]`. Never name the real room in it.

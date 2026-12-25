@@ -62,8 +62,12 @@ G.rooms.night = () => {
     inst.frustumCulled = false;
     c.add(inst, new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts.map(p => new V3(p[0], p[1], -0.02))), glowLine));
   });
-  const starUse = r.use(null, [3, 11.4, -18.6], [28, 8, 0.6], () => 'Look at the stars', () => G.say(charged ? `Three pictures made of stars. From left to right: a ${names[goal[0]]}, a ${names[goal[1]]}, a ${names[goal[2]]}.`
-    : lit ? 'The stars look pale and plastic next to that bright moon.' : 'There might be pictures up there, but these stars have almost run out of glow.'), 30);
+  let looked = false;
+  r.use(null, [3, 11.4, -18.6], [28, 8, 0.6], () => 'Look at the stars', () => {
+    if (!charged) return G.say('The moon is so bright that you can hardly see the stars.');
+    if (!looked && !solved) { looked = true; G.sfx.spot(); G.note(goal.map(k => c => { c.fillStyle = '#16224a'; c.fillRect(0, 0, 96, 96); c.strokeStyle = '#8dff9a'; c.lineWidth = 7; c.lineJoin = 'round'; c.beginPath(); SHAPES[names[k]].forEach(([x, y]) => c.lineTo(48 + x * 34, 48 - y * 34)); c.closePath(); c.stroke(); }), false); blocks.forEach((b, i) => { if (b.right) G.tick(i); }); }
+    G.say(`Star pictures! A ${names[goal[0]]}, a ${names[goal[1]]} and a ${names[goal[2]]}. The square mountains have pictures too.`);
+  }, 30);
 
   // ----- the moon, and its thread -----
   const moon = r.put(new THREE.Group(), 0, 12.4, -4);
@@ -77,20 +81,20 @@ G.rooms.night = () => {
   const cord = r.put(group(cyl(0.035, 0.035, 7.6, '#e8edff', 0, 3.8, 0, 6)), 0, 2.3, -4);
   const knob = mesh(new THREE.ExtrudeGeometry(starShape(0.42), { depth: 0.14, bevelEnabled: false }), mat('#ffd34d', { emissive: '#ffb52e', emissiveIntensity: 0.7 }));
   cord.add(knob);
-  let lit = false, charged = false, glow = 0, bright = 0;
+  let lit = true, charged = false, glow = 0, bright = 1;
   r.use(cord, [0, 0.8, 0], [1.5, 3.6, 1.5], () => r.shown('moon') ? 'Pull the light cord' : 'Pull the silver thread', () => {
     lit = !lit;
     G.sfx.click(); G.sfx.tone(300, 0.08, { to: 200, type: 'square', vol: 0.06, at: 0.12 });
     r.tween(0.45, t => { cord.position.y = 2.3 - Math.sin(t * Math.PI) * 0.45; });
     if (r.done) return;
-    if (lit) { charged = false; soaked = true; G.say('Click. The moon comes on. The stars soak up the light.'); }
-    else if (soaked) {
+    if (lit) { charged = false; G.say('Click. The moon comes back on.'); }
+    else {
       charged = true;
       if (!saw) { saw = true; r.reveal('moon', 0.6); G.sfx.spot(); }
-      G.say('Click. The moon goes off, and the stars blaze green! There are pictures up there.');
+      G.say('Click. The moon goes off, and the stars glow green! There are pictures up there.');
     }
   });
-  let soaked = false, saw = false;
+  let saw = false;
 
   // ----- the ring river, which is a train track -----
   const C = { x: 0, z: -5, a: 14, b: 8 }, table = [];
@@ -157,7 +161,7 @@ G.rooms.night = () => {
     while (stop < len / 2) { const p = at(stop + 1.4); if (Math.abs(p.x - 13) < 1.9 && Math.abs(p.z + 0.4) < 1.9) break; stop += 0.05; }
     chug(HOME, stop, 2.2, () => {
       G.sfx.tone(150, 0.25, { to: 80, type: 'square', vol: 0.14 });
-      G.say('Bonk! It hit a square mountain, and came rolling back. Those three mountains are in the way.', 6);
+      G.say('Bonk! The three square mountains are in the way.', 6);
       chug(stop, HOME, 2.8, () => { running = false; }, smooth);
     }, t => t * t);
   };
@@ -171,7 +175,7 @@ G.rooms.night = () => {
     r.after(8, () => { cargo.visible = true; });
   };
   const cargo = G.keyModel(); cargo.position.set(0, 3.7, 0); cargo.visible = false; cars[1].g.add(cargo);
-  r.use(cars[1].g, [0, 2.8, 0], [2.4, 3.2, 2.6], () => hasCargo ? 'Take the key' : '', () => { hasCargo = false; cargo.visible = false; r.hasKey = true; G.sfx.good(); G.showPlace(); G.say('A key! Didn\'t you pass a very flat standing stone when you came in?'); }, 6);
+  r.use(cars[1].g, [0, 2.8, 0], [2.4, 3.2, 2.6], () => hasCargo ? 'Take the key' : '', () => { hasCargo = false; cargo.visible = false; r.hasKey = true; G.sfx.good(); G.showPlace(); G.say('A key! Take it back to where you came in.'); }, 6);
 
   // ----- three square mountains, which are toy blocks -----
   const blocks = [0, 1, 2].map(i => {
@@ -189,22 +193,27 @@ G.rooms.night = () => {
     r.pair('blocks', peak, group(mesh(new THREE.BoxGeometry(3.6, 3.6, 3.6), wm, 0, 1.8, 0)), { parent: spin });
     const b = { g, spin, k: start[i], angle: start[i] * Math.PI / 2, solid: r.block(13, z, 3.7, 3.7) };
     spin.rotation.y = b.angle;
-    r.use(g, [0, 2.2, 0], [3.9, 4.4, 3.9], () => solved || running ? '' : 'Turn the square mountain', () => {
-      if (b.busy) return;
+    r.use(g, [0, 2.2, 0], [3.9, 4.4, 3.9], () => solved || running || b.right ? '' : 'Turn the square mountain', () => {
+      if (b.busy || b.right) return;
       b.busy = true; b.k = (b.k + 1) % 4;
       const a = b.angle; b.angle += Math.PI / 2;
       G.sfx.hiss(0.5, 180, 0.5, 120);
-      r.tween(0.5, t => { spin.rotation.y = lerp(a, b.angle, smooth(t)); g.position.y = Math.sin(t * Math.PI) * 0.15; }, () => { b.busy = false; if (!solved && blocks.every((q, j) => q.k === goal[j] && !q.busy)) opened(); });
-      if (!turned) { turned = true; G.say('The mountain slides round with a wooden clunk. There is a different snow picture on each side.'); }
+      r.tween(0.5, t => { spin.rotation.y = lerp(a, b.angle, smooth(t)); g.position.y = Math.sin(t * Math.PI) * 0.15; }, () => {
+        b.busy = false;
+        if (b.k !== goal[i]) return;
+        b.right = true; G.tick(i); G.sfx.spot();   // the right picture stays put
+        if (blocks.every(q => q.right)) opened(); else G.say(`Clunk! The ${names[b.k]} is right. This mountain is done.`);
+      });
+      if (!turned) { turned = true; G.say('The mountain slides round. There is a different picture on each side.'); }
     }, 6);
     return b;
   });
   let turned = false;
   r.blocks = blocks;
   const opened = () => {
-    solved = true;
+    solved = true; G.note();
     G.sfx.good(); r.reveal('blocks', 0.3);
-    G.say('Clunk, clunk, clunk! They are toy blocks, and they hop off the river.', 6);
+    G.say('All three match! They are toy blocks, and they hop out of the way.', 6);
     blocks.forEach((b, i) => r.after(1.2 + i * 0.3, () => { G.sfx.pop(); r.tween(0.7, t => { b.g.position.x = lerp(13, 18, smooth(t)); b.g.position.y = Math.sin(t * Math.PI) * 2.4; b.solid.x = b.g.position.x; }); }));
   };
 
@@ -221,7 +230,7 @@ G.rooms.night = () => {
   r.pair('bed', cliff, bed);
   const dark = box(0.1, 4.3, 21.6, cave, -11.7, 2.15, bedZ); dark.castShadow = dark.receiveShadow = false; s.add(dark);
   r.block(-15.8, bedZ, 9.6, 23.2);
-  r.use(null, [-11.5, 2, bedZ], [0.8, 4, 9], () => solved && hasCargo || r.hasKey || r.done ? '' : 'Peer into the cave', () => G.say('Too dark and too low to crawl into. Something gold is glinting at the back, and the river runs right past it.'));
+  r.use(null, [-11.5, 2, bedZ], [0.8, 4, 9], () => solved && hasCargo || r.hasKey || r.done ? '' : 'Peer into the cave', () => G.say('Something gold is glinting in there, but you cannot reach it. The river runs right past it.'));
   const glint = ball(0.13, new THREE.MeshBasicMaterial({ color: '#ffd34d', toneMapped: false }), -11.55, 0.8, -6, 8); glint.castShadow = false; s.add(glint);
 
   // ----- odd things -----
@@ -351,10 +360,17 @@ G.rooms.night = () => {
   });
 
   r.shown = n => r.pairs.some(p => p.name === n && p.shown);
-  r.hello = 'Outside at last. Cool air, quiet hills, a sky full of stars. Lovely.';
-  r.hint = () => r.done ? 'The door is where you came in.' : r.hasKey ? 'Near where you came in there is a very flat standing stone with a keyhole.'
-    : hasCargo ? 'The train brought you a key. It is floating over the second carriage.' : solved ? 'Nothing is in the way now. Turn the little windmill on the front house again.'
-      : saw ? 'Turn the three square mountains until they show the same pictures as the stars, in the same order, left to right.'
-        : lit ? 'The stars have had plenty of light now. What happens to glow-in-the-dark things when you turn the light off?' : 'There is a silver thread hanging down from the moon. Pull it.';
+  r.hello = 'Outside at last. Quiet hills, and a very bright moon.';
+  r.next = () => {
+    const [front, second] = cars.map(c => c.g.position);
+    if (r.done) return ['Go through the door', 'The door is where you came in.', [2, 5, 17.6]];
+    if (r.hasKey) return ['Take the key to the flat stone', 'The flat stone is where you came in. It has a keyhole.', [2, 5, 17.6]];
+    if (hasCargo) return ['Take the key', 'It is floating over the second carriage.', [second.x, 4.6, second.z]];
+    if (running) return ['Watch the village go', 'Off it goes!'];
+    if (solved) return ['Turn the little windmill', 'It is on the side of the front house. Nothing is in the way now.', [front.x, 4.2, front.z]];
+    if (looked) { const b = blocks.find(b => !b.right); return ['Match the mountains to these', 'Turn each square mountain until it shows its picture. The first one is on the left.', [11, 4.2, b.g.position.z]]; }
+    if (charged) return ['Look at the star pictures', 'Look up at the glowing green stars.', [3, 12, -18.6]];
+    return ['Turn off the moon', 'A silver thread hangs down from the moon. Pull it.', [0, 3.6, -4]];
+  };
   return r;
 };

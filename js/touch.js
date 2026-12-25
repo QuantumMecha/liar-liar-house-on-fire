@@ -62,7 +62,7 @@ addEventListener('pointerdown', e => { if (e.pointerType === 'touch') G.touchOn(
 }
 
 $('prompt').onclick = () => G.useFocus();
-$('hintKey').onclick = () => { if (!G.modal && !G.paused) G.say(G.room.hint()); };
+$('hintKey').onclick = () => { if (!G.modal && !G.paused) G.hint(); };
 $('muteKey').onclick = () => G.mute();
 $('menuKey').onclick = () => { if (!G.modal) G.pause(true); };
 document.addEventListener('contextmenu', e => { if (G.touch) e.preventDefault(); });

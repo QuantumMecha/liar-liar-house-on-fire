@@ -9,7 +9,19 @@ kbd { display: inline-block; min-width: 1.6em; padding: .05em .4em; margin-right
 #hud { position: fixed; inset: 0; pointer-events: none; text-shadow: 0 1px 3px #000a; }
 #place { position: absolute; left: 22px; top: 18px; }
 #place b { display: block; font-size: 1.25em; }
-#odd { opacity: .9; }
+#place { max-width: 46vw; }
+#goal { width: fit-content; margin: 6px 0; padding: 5px 12px; border-radius: 9px; font-weight: 700; color: #3a1d12; background: #ffc34d; text-shadow: none; }
+#goal:empty { display: none; }
+#note { display: flex; gap: 6px; margin: 6px 0; }
+#note:empty { display: none; }
+#note canvas { width: 50px; height: 50px; border-radius: 9px; background: #fdf3cf; }
+#note.order canvas:first-child:not(.done), #note.order .done + canvas:not(.done) { box-shadow: 0 0 0 4px #ffc34d; }
+#note .done { opacity: .35; }
+#odd { font-size: .85em; opacity: .8; }
+#mark { position: fixed; filter: drop-shadow(0 0 3px #1c1210) drop-shadow(0 0 1px #1c1210); }
+#mark::before { content: ""; position: absolute; left: -17px; top: -34px; width: 34px; height: 30px; background: #ffc34d; clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform: rotate(var(--turn, 0rad)); animation: bob .7s ease-in-out infinite alternate; }
+@keyframes bob { to { translate: 0 -10px; } }
 #keys { position: absolute; right: 22px; top: 20px; display: flex; gap: 16px; }
 #keys i { font-style: normal; }
 #cross { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%;
@@ -65,6 +77,7 @@ body.touch { touch-action: none; user-select: none; -webkit-user-select: none; -
 @media (max-height: 480px) {
   .touch { font-size: 15px; }
   .touch #say { bottom: 12px; max-width: min(440px, 52vw); padding: 8px 14px; font-size: 1em; }
+  #note canvas { width: 40px; height: 40px; }
   .touch #title { gap: 11px; padding: 3vh calc(env(safe-area-inset-left) + 6vw); }
   .touch #title h1 { font-size: 13vh; }
   .touch #title ul { gap: 2px; }
@@ -73,7 +86,8 @@ body.touch { touch-action: none; user-select: none; -webkit-user-select: none; -
   .panel p:first-child { margin-bottom: 12px; font-size: 1.1em; }
 }
 @media (max-width: 480px) {
-  .touch #keys { top: 72px; right: auto; left: 12px; }
+  .touch #keys { right: auto; left: 12px; }
+  .touch #place { top: 66px; max-width: 90vw; }
   .touch #title { background: linear-gradient(#1c1210e0, #1c1210a0); }
   .touch #say { bottom: 170px; }
 }
