@@ -13,8 +13,9 @@ const begin = () => {
 };
 $('start').onclick = begin;
 $('wipe').hidden = !Object.keys(G.save.solved).length;
-$('wipe').onclick = () => { G.save = { solved: {} }; G.store(); $('wipe').hidden = true; G.build('hallway'); };
+$('wipe').onclick = () => { G.forget(); G.build('hallway'); };
 $('resume').onclick = () => { G.pause(false); G.lock(); };
+$('restart').onclick = () => { G.pause(false); G.lock(); G.forget(); G.go(G.next()); };
 $('leave').onclick = () => { G.pause(false); G.lock(); if (G.room.id !== 'hallway') G.go('hallway'); };
 
 let last = performance.now(), slow = 0;

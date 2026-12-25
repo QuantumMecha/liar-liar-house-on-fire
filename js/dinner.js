@@ -35,7 +35,7 @@ G.rooms.dinner = () => {
     r.after(6, () => { r.tween(3, t => { breathing = t; }); [0, 3, 6].forEach(k => r.after(k, () => { G.sfx.hiss(1.4, 160, 0.7, 260); G.sfx.tone(52, 0.5, { vol: 0.4 }); })); G.say('Hang on. Did that wall just breathe?', 6); });
     r.after(14, () => G.say('To be continued...', 7));
   };
-  r.act = () => eaten ? ['Back to the hallway', () => { r.tween(0.4, t => door.userData.open(t)); G.go('hallway'); }] : ['Eat the chicken dinner', eat];
+  r.act = () => eaten ? ['Play again', () => { r.tween(0.4, t => door.userData.open(t)); G.forget(); G.go(G.next()); }] : ['Eat the chicken dinner', eat];
 
   const base = walls.map(w => w.position.clone());
   r.ticks.push((dt, T) => {

@@ -35,6 +35,7 @@ addEventListener('resize', G.resize);
 // ---------- saving ----------
 G.save = { solved: {} };
 try { G.save = JSON.parse(localStorage.getItem('wwcd')) || G.save; } catch {}
+G.forget = () => { G.save = { solved: {} }; G.store(); $('wipe').hidden = true; };
 G.store = () => { try { localStorage.setItem('wwcd', JSON.stringify(G.save)); } catch {} };
 
 // ---------- building blocks ----------
